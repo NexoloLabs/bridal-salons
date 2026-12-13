@@ -1,0 +1,93 @@
+/* The server page remains the source of every static state. Without scripting
+   there is no gate, collapsed stage, remote motion sheet or hidden copy. */
+#edition,.reel,.plates{display:contents}
+#frontispiece,.paper-tone,.load-error{display:none}
+html:is([data-edition=waiting],[data-edition=fault]) #frontispiece{
+ position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;justify-content:center;align-items:center;
+ color:var(--ink);background:var(--cover);padding:5vw;text-align:center;gap:1em;font-family:Georgia,"Times New Roman",serif
+}
+/* Preserve the document's native gutter: changing it on reveal moved the
+   centreline of the cover. Hold touch/wheel overscroll on the paper itself. */
+html:is([data-edition=waiting],[data-edition=fault]) #frontispiece{overflow:auto;overscroll-behavior:contain}
+html[data-edition=waiting] #frontispiece{touch-action:pinch-zoom}
+#frontispiece strong{font:500 clamp(32px,5.2vw,86px)/1.07 Georgia,"Times New Roman",serif;text-transform:uppercase;letter-spacing:-.03em}
+#frontispiece p{font:500 clamp(13px,1vw,18px)/1.3 Arial,sans-serif;letter-spacing:.065em;margin-top:1.1em}
+.thread{margin-top:1em;height:1px;background:var(--rule);overflow:hidden}
+.thread i{height:100%;display:block;background:var(--ink);transform:scaleX(var(--done,0));transform-origin:left}
+html[data-edition=fault] .load-error{display:block}
+html[data-edition=fault] .load-note,html[data-edition=fault] .thread{display:none}
+#frontispiece button{display:flex;margin:.55em auto}
+img[data-art]{background-position:center;background-repeat:no-repeat;background-size:100% 100%}
+img.environment,img.tabletop,img.surface{background-size:cover}
+@media (prefers-reduced-motion:reduce){
+ .thread i{transform:none}
+}
+/* An image proof has exactly the same aspect, matte and registration as its
+   full-resolution source. Layer masks are temporary, never on the base dress. */
+.look-frame[data-dressing] .evening,.look-frame[data-dressing] .formal{visibility:visible}
+.look-frame[data-dressing] [data-object=train-kit][hidden]{display:inline!important}
+.reel[data-held]{display:flow-root;position:relative;margin-top:5vw;overflow-anchor:none}
+.reel[data-held] .plates{
+ background:var(--paper);position:sticky;top:0;isolation:isolate;overflow:clip;
+ display:grid;grid-template-columns:100%;grid-template-rows:100%;align-items:center
+}
+.reel[data-held] .plates>section{grid-area:1/1}
+.reel[data-held] #veil-edge{margin-top:0}
+.reel[data-held] .edge,.reel[data-held] .design-sheet{background:none}
+.reel[data-held] .paper-tone{
+ position:absolute;display:block;inset:0;pointer-events:none;z-index:-1;background:#f4efe6
+}
+.reel[data-held] .paper-tone::after{
+ content:"";display:block;position:absolute;inset:0 0 0 var(--split,49%);background:linear-gradient(100deg,#eee4d4,#f8f3ec)
+}
+.visit-register{position:absolute;inset:0}
+.reel[data-held] .visit-photo{background:none}
+.reel[data-held] .visit-photo::before{
+ content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(157deg,#c7b9ab,#e9e1d6 66%,#c7b4a1);
+ opacity:var(--paper-gain,1)
+}
+.reel[data-held] .rate-list{border-bottom-color:transparent;position:relative}
+.reel[data-held] .rate-list::after{
+ content:"";position:absolute;bottom:-1px;left:0;right:0;height:1px;background:var(--rule);opacity:var(--rule-gain,1)
+}
+@media (prefers-reduced-motion:no-preference){
+ .thread i{transition:transform .12s ease-out}
+ html[data-motion=active] :is(.btn,.choices button,.directory-link,.i-heart,.textlink,.add){
+  transition:background-color .19s,border-color .17s,color .15s,fill .18s
+ }
+ html[data-motion=active] .heart .i-heart{fill:transparent}
+ html[data-motion=active] .heart[aria-pressed=true] .i-heart{fill:currentColor}
+ html[data-motion=active] .i-arrow{transition:translate .18s ease-out,transform .24s ease}
+ html[data-motion=active] :is(a,button):is(:focus-visible,:active):not([aria-expanded]) .i-arrow{translate:.22em 0}
+ html[data-motion=active] .i-check{animation:mark .22s ease-out both}
+ html[data-motion=active] dialog[open] .scroll-area{animation:leaf .24s cubic-bezier(.22,.62,.34,1) both}
+ html[data-motion=active] dialog[open]::backdrop{animation:shade .18s ease-out}
+ html[data-motion=active] :is(.detail,.message){animation:leaf .21s ease-out}
+ html[data-motion=active] :is(.product.addition,.detail-art .still:not(:first-child)){animation:fold-in .3s ease-out both}
+ html[data-motion=active] :is(.menu-extra,.extra-row)>div{
+  transition:display .22s allow-discrete,clip-path .22s ease,opacity .18s;
+  opacity:1;clip-path:inset(-6px)
+ }
+ html[data-motion=active] :is(.menu-extra,.extra-row)>div[hidden]{pointer-events:none;opacity:0;clip-path:inset(0 0 100%)}
+ @starting-style{
+  html[data-motion=active] :is(.menu-extra,.extra-row)>div:not([hidden]){opacity:0;clip-path:inset(0 0 100%)}
+ }
+ html[data-motion=active] details::details-content{
+  transition:content-visibility .23s allow-discrete,clip-path .23s ease,opacity .19s;
+  clip-path:inset(0 0 100%);opacity:0
+ }
+ html[data-motion=active] details[open]::details-content{clip-path:inset(-6px);opacity:1}
+ @supports not selector(details::details-content){
+  html[data-motion=active] details[open]>:not(summary){animation:fold-in .25s ease-out}
+ }
+}
+@media (min-width:1024px) and (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ html[data-motion=active][data-salon-mouse] :is(a,button):hover:not([aria-expanded]) .i-arrow{translate:.24em 0}
+}
+@media (hover:none),(pointer:coarse){
+ html[data-motion=active] dialog[open] .scroll-area,html[data-motion=active] :is(.detail,.message){animation-duration:.16s}
+}
+@keyframes mark{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+@keyframes shade{from{opacity:.55}to{opacity:1}}
+@keyframes leaf{from{clip-path:inset(0 0 12% 0);opacity:.63;translate:0 .4em}to{clip-path:inset(0);opacity:1;translate:0}}
+@keyframes fold-in{from{clip-path:polygon(0 0,38% 0,4% 100%,0 100%);opacity:.6}to{clip-path:polygon(0 0,130% 0,100% 100%,0 100%);opacity:1}}

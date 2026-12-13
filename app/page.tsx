@@ -92,7 +92,6 @@ function Accessories(){
   <div className="intro"><h2>С чем примерить платье</h2><p>Сначала посмотрите на деталь отдельно. Затем на то, как она меняет силуэт.</p></div>
   <Shelf name="extras" style="walnut" render={v=><Pair key={v.id} item={v}/>}/>
   <Example>Примеры сочетаний. Изображения не показывают реальные работы салона.</Example>
-  <section id="veil-edge" aria-label="Край фаты"><Edge/></section>
  </section>
 }
 function Terms(){
@@ -149,7 +148,14 @@ export default function Home(){
   <Mast/>
   <main>
    <Hero/><Directory/><Spread/><Checklist/><Collection/><Accessories/>
-   <Terms/><Visit/><Alterations/><Reviews/><FAQ/>
+   <div className="reel">
+    <div className="plates">
+     <div className="paper-tone" aria-hidden="true"/>
+     <section id="veil-edge" aria-label="Край фаты"><Edge/></section>
+     <Terms/><Visit/>
+    </div>
+   </div>
+   <Alterations/><Reviews/><FAQ/>
    <section id="fitting" className="paper" aria-labelledby="fitting-title" tabIndex={-1}>
      <h2 id="fitting-title">Что хотите примерить?</h2>
      <Plan/>

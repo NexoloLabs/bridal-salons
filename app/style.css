@@ -32,11 +32,17 @@ textarea{resize:vertical}
 .btn,.textlink,.add,.remove,.go-back{width:fit-content;display:inline-flex;align-items:center;justify-content:center;gap:.8em}
 .btn{background:var(--active);color:var(--active-ink);padding:.73em 1.65em .65em;border-radius:clamp(7px,.92vw,18px);text-transform:uppercase;letter-spacing:.042em;border:1px solid var(--active);text-align:center}
 .btn.reverse{color:var(--ink);background:transparent;border-color:var(--stroke)}
-.btn:hover,.choices button[aria-pressed=false]:hover{background:#393631;color:white}
-.btn.reverse:hover{color:var(--ink);background:#fff}
+@media (min-width:1024px) and (hover:hover) and (pointer:fine){
+ :where(html[data-salon-mouse],html:not([data-edition]),html[data-motion=still]) :is(.btn:hover, .choices button[aria-pressed=false]:hover){background:#393631;color:white}
+}
+@media (min-width:1024px) and (hover:hover) and (pointer:fine){
+ :where(html[data-salon-mouse],html:not([data-edition]),html[data-motion=still]) :is(.btn.reverse:hover){color:var(--ink);background:#fff}
+}
 .textlink,.add,.remove{line-height:1.2;text-decoration:underline;text-underline-offset:.34em;text-decoration-thickness:1px;letter-spacing:.025em}
 .textlink{text-transform:uppercase}
-.textlink:hover,.add:hover,.remove:hover,.pair-link:hover,.nav a:hover,.tools>*:hover{text-decoration-thickness:2px;text-decoration-line:underline;text-underline-offset:.25em}
+@media (min-width:1024px) and (hover:hover) and (pointer:fine){
+ :where(html[data-salon-mouse],html:not([data-edition]),html[data-motion=still]) :is(.textlink:hover, .add:hover, .remove:hover, .pair-link:hover, .nav a:hover, .tools>*:hover){text-decoration-thickness:2px;text-decoration-line:underline;text-underline-offset:.25em}
+}
 .add .icon{width:1em}
 .textlink .i-arrow,.btn .i-arrow{width:1.07em}
 .control-pair,.choices{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem}
@@ -99,7 +105,9 @@ textarea{resize:vertical}
 .service-copy strong{text-transform:uppercase;font-size:1.43vw;font-weight:500}
 .directory-link{display:inline-flex;align-items:center;gap:.6em;border:1px solid #ededea59;border-radius:1.25em;padding:.5em 1.1em;font:500 clamp(12px,.94vw,19px)/1.14 var(--sans);letter-spacing:.055em;text-transform:uppercase;margin-top:.7vw}
 .directory-link .icon{width:1em;height:1em}
-.services>a:hover .directory-link{border-color:white}
+@media (min-width:1024px) and (hover:hover) and (pointer:fine){
+ :where(html[data-salon-mouse],html:not([data-edition]),html[data-motion=still]) :is(.services>a:hover .directory-link){border-color:white}
+}
 .index-black .disclosure{color:var(--inverse-soft);margin-top:.55vw}
 .index-black :focus-visible{outline-color:white}
 #shoulder{margin:.48vw .64vw 0;position:relative}
@@ -128,14 +136,19 @@ textarea{resize:vertical}
 .grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1.5vw}
 .product{position:relative;min-width:0}
 .item-open{display:block;width:100%;text-align:left}
-.item-open:hover .name{text-decoration:underline;text-underline-offset:.15em}
+@media (min-width:1024px) and (hover:hover) and (pointer:fine){
+ :where(html[data-salon-mouse],html:not([data-edition]),html[data-motion=still]) :is(.item-open:hover .name){text-decoration:underline;text-underline-offset:.15em}
+}
 .item-open .name,.price{display:block}
 .item-open .name{margin:.53em 0 .11em;font-size:clamp(17px,1.46vw,31px)}
 .price{font-variant-numeric:tabular-nums;line-height:1.28}
 .price small{margin-left:.7em}
 .heart{position:absolute;right:.12em;top:.12em;display:grid;place-items:center;min-width:44px;min-height:44px;color:white;filter:drop-shadow(0 1px 2px #31241bd9);background:transparent}
 .heart .icon{width:clamp(23px,1.78vw,34px);height:auto;stroke-width:1.45}
-.heart:hover .icon,.heart:focus-visible .icon{stroke-width:2.25}
+.heart:focus-visible .icon{stroke-width:2.25}
+@media (min-width:1024px) and (hover:hover) and (pointer:fine){
+ :where(html[data-salon-mouse],html:not([data-edition]),html[data-motion=still]) :is(.heart:hover .icon){stroke-width:2.25}
+}
 .heart:focus-visible{outline-offset:-3px}
 .product>.add{font-size:var(--tiny);letter-spacing:0}
 .still{position:relative;isolation:isolate;display:block;overflow:hidden;width:100%;aspect-ratio:.885;background:linear-gradient(112deg,#9f9084 0%,#d1c6b8 53%,#b5a99f 99%);border-radius:1vw}
@@ -720,4 +733,3 @@ dialog h2{flex:1;overflow:auto;max-height:23svh}
  #shoulder>.disclosure{max-width:30%;bottom:1.55vw}
  .editorial-copy{padding-bottom:max(6.6vw,51px)}
 }
-

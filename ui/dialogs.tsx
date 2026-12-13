@@ -11,6 +11,16 @@ function Collection({view,scroll}:{view:View;scroll:RefObject<HTMLDivElement|nul
  const {show,s,set,say}=useSalon()
  const [text,search]=useState("")
  const [count,display]=useState(limit)
+ const firstNew=useRef<number|null>(null)
+ const grid=useRef<HTMLDivElement>(null)
+ useLayoutEffect(()=>{
+   const start=firstNew.current
+   if(start===null||!grid.current)return
+   firstNew.current=null
+   const additions=Array.from(grid.current.children).slice(start) as HTMLElement[]
+   for(const card of additions)card.classList.add("addition")
+   additions.at(0)?.querySelector<HTMLElement>(".item-open")?.focus({preventScroll:true})
+ },[count])
  const liked=view==="saved"
  const direct=items.filter(v=>match(v.title+" "+v.keys,text))
  const results=liked?items.filter(v=>s.saved.includes(v.id)):direct.length?direct:items.filter(v=>match(v.title+" "+v.fit+" "+v.keys,text))
@@ -32,8 +42,8 @@ function Collection({view,scroll}:{view:View;scroll:RefObject<HTMLDivElement|nul
    {!liked?<label className="searchbox"><Icon kind="search"/><input type="search" aria-label="Найти по названию или крою" placeholder="Название, крой или аксессуар" value={text} onChange={e=>{search(e.target.value);display(limit)}}/></label>:s.saved.length>0?<button type="button" className="btn" onClick={addAll}>Добавить всё к примерке</button>:null}
    <p role="status">{results.length?"Показано "+Math.min(count,results.length)+" из "+results.length:liked?"Здесь будут вещи, у которых вы отметите сердце.":"Ничего не нашли. Попробуйте «линия» или «фата»."}</p>
    {results.length===0&&<button type="button" className="textlink" onClick={()=>toggleView("search")}>{liked?"Смотреть коллекцию":"Сбросить поиск"}</button>}
-   <div className="grid gallery">{results.slice(0,count).map(v=><Product key={v.id} item={v} context="results" small/>)}</div>
-   {remaining>0&&<button type="button" className="textlink" onClick={()=>display(n=>n+limit)}>Показать ещё (осталось {remaining})</button>}
+   <div ref={grid} className="grid gallery">{results.slice(0,count).map(v=><Product key={v.id} item={v} context="results" small/>)}</div>
+   {remaining>0&&<button type="button" className="textlink" onClick={()=>{firstNew.current=count;display(n=>n+limit)}}>Показать ещё (осталось {remaining})</button>}
    <Example>Фотографии и цены служат примером. Наличие и условия нужно уточнить у салона.</Example>
  </div>
 }
@@ -111,7 +121,7 @@ export function Dialogs(){
    const b=(ev.target as Element).closest<HTMLElement>(".item-open")
    if(kind==="collection"&&b){returnTo.current=b;oldScroll.current=scroller.current?.scrollTop||0}
  }
- return <dialog ref={root} id={"dialog-"+kind} aria-labelledby="dialog-title" onCancel={e=>{e.preventDefault();back()}} onClickCapture={capture} onMouseDown={e=>{if(e.target===root.current){const r=root.current.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)close()}}}>
+ return <dialog data-sheet={kind} ref={root} id={"dialog-"+kind} aria-labelledby="dialog-title" onCancel={e=>{e.preventDefault();back()}} onClickCapture={capture} onMouseDown={e=>{if(e.target===root.current){const r=root.current.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)close()}}}>
   {open&&<>
    <div className="bar">
     {kind==="item"||kind==="message"?<button type="button" className="go-back" onClick={back}><Icon kind="arrow"/>Назад</button>:null}
@@ -128,4 +138,3 @@ export function Dialogs(){
   </>}
  </dialog>
 }
-

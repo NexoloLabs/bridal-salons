@@ -86,8 +86,18 @@ export function Studio({children}:{children:ReactNode}){
  function back(){if(panel==="item"&&previous)setPanel(previous);else close()}
  function focusPlan(){
   setPanel(null)
-  requestAnimationFrame(()=>{const p=document.getElementById("fitting");p?.scrollIntoView();p?.focus({preventScroll:true})})
+  requestAnimationFrame(()=>{
+    if(!dispatchEvent(new CustomEvent("edition:go",{cancelable:true,detail:"fitting"})))return
+    const p=document.getElementById("fitting")
+    p?.scrollIntoView()
+    p?.focus({preventScroll:true})
+   })
  }
+ useEffect(()=>{
+    const node=document.getElementById("edition")
+    if(node)node.dataset.salon="ready"
+    return ()=>{if(node)delete node.dataset.salon}
+  },[])
  useEffect(()=>{if(!note)return;const id=setTimeout(()=>say(""),5000);return ()=>clearTimeout(id)},[note])
  return <State.Provider value={{s,set,panel,itemId,show,close,back,previous,note,say,focusPlan}}>{children}<div className="sr" role="status">{note}</div></State.Provider>
 }

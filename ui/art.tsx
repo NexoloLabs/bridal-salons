@@ -9,7 +9,7 @@ export function Art({art,desc="",style="",sizes="(min-width: 1024px) 32vw, 85vw"
 }){
  const [width,height]=dims[art]
  const line=["mast","claim","side","story","v","u","a","l","soft"].includes(art)
- return <Image data-part={token||art} alt={desc} width={width} height={height} className={"art "+style}
+ return <Image data-art={art} data-part={token||art} alt={desc} width={width} height={height} className={"art "+style}
   src={"/art/"+art+".webp"} unoptimized={line} preload={priority} loader={priority?resolveCover:undefined} fetchPriority={priority?"high":eager?"low":undefined} loading={eager?"eager":undefined}
   quality={line?undefined:90} sizes={line?undefined:sizes} draggable={false}/>
 }
@@ -49,8 +49,9 @@ export function ContactPlane(){
 }
 export function FittingPlate(){
  return <div className="visit-photo" role="img" aria-label="Подол из атласа над светлой туфлей на каблуке">
+   <div className="visit-register">
    <span className="shoe-plane" data-object="shoe"><i data-part="foot-shadow"/><i data-part="foot-touch"/><Art art="shoe" sizes="(max-width: 690px) 100vw, 44vw"/></span>
    <span className="fabric-plane" data-object="silk"><i data-part="hem-contact"/><Art art="hem" sizes="(max-width: 690px) 145vw, 65vw"/></span>
+   </div>
  </div>
 }
-

@@ -1,5 +1,6 @@
 "use client"
-import {useState} from "react"
+import {useState,useRef} from "react"
+import {useStyling,useLength} from "./fittings"
 import {Art, Example} from "./art"
 import {backs,lengths,looks,fittingGuide} from "@/content/catalog"
 import {scene} from "@/content/edition"
@@ -9,9 +10,11 @@ export function Wardrobe(){
  const {s,set,focusPlan}=useSalon()
  const [option,choose]=useState<Outfit>("ceremony")
  const ceremony=option==="ceremony"
+ const outfit=useRef<HTMLDivElement>(null)
+ useStyling(outfit,option)
  const saved=s.option===option||s.option==="pair"
  return <div className="wardrobe">
-   <div className="look-frame" role="img" aria-label={scene.looks.title+". "+looks[option].detail} data-outfit={option}>
+   <div ref={outfit} className="look-frame" role="img" aria-label={scene.looks.title+". "+looks[option].detail} data-outfit={option}>
     <div className="look-stage" data-object="line-styling">
      <i data-part="dress-contact"/>
      <span data-object="train-kit" hidden={!ceremony}>
@@ -42,6 +45,8 @@ export function Wardrobe(){
  </div>
 }
 function BackSketch({back,length}:{back:Back;length:Length}){
+ const contour=useRef<SVGPathElement>(null)
+ useLength(contour,length)
  return <div className="design-sheet" role="img" aria-label={backs[back]+". Фата "+lengths[length].toLowerCase()+". "+fittingGuide[back][length]}>
   <div className="drawing" data-object="veil-study" data-back={back} data-length={length}>
    <Art art="diagram" style="mannequin" sizes="(max-width: 650px) 77vw, 430px"/>
@@ -58,7 +63,7 @@ function BackSketch({back,length}:{back:Back;length:Length}){
    <svg className="veil-study" viewBox="0 0 1024 1536" aria-hidden="true" data-part={"veil-"+length}>
     <defs>
      <pattern id="net" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M6 0 12 6 6 12 0 6Z" fill="none" stroke="#fff" strokeWidth="1.3"/></pattern>
-     <path id="edge-shape" d={length==="shoulders"?"M459 166Q430 187 394 208Q368 225 321 299Q495 353 692 299Q649 228 615 208Q585 186 552 166Q512 181 459 166Z":length==="waist"?"M459 166C414 206 309 285 275 467Q478 568 744 467C711 304 610 207 552 166Q512 181 459 166Z":"M459 166C304 364 296 929 78 1428Q507 1599 931 1428C716 929 695 364 552 166Q512 181 459 166Z"}/>
+     <path ref={contour} id="edge-shape" d={length==="shoulders"?"M459 166Q430 187 394 208Q368 225 321 299Q495 353 692 299Q649 228 615 208Q585 186 552 166Q512 181 459 166Z":length==="waist"?"M459 166C414 206 309 285 275 467Q478 568 744 467C711 304 610 207 552 166Q512 181 459 166Z":"M459 166C304 364 296 929 78 1428Q507 1599 931 1428C716 929 695 364 552 166Q512 181 459 166Z"}/>
      <clipPath id="veil-cut"><use href="#edge-shape"/></clipPath>
     </defs>
     <use href="#edge-shape" stroke="#a18b71" strokeWidth="4.3" fill="#fffdf9" fillOpacity=".53"/>
@@ -91,4 +96,3 @@ export function Edge(){
   </div>
  </div>
 }
-
