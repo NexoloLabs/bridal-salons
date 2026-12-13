@@ -1,6 +1,5 @@
 // Loaded only for a mouse desktop with measured room for all three plates.
 import {gsap} from "gsap"
-import {ScrollTrigger} from "gsap/ScrollTrigger"
 
 type Pose={p:number;y:number;end:number;top:number}
 type Shape="east"|"west"|"up"|"hem"|"support"|"window"|"press"|"paper"|"plate"|"rule"|"text"
@@ -70,14 +69,12 @@ export const bindScene:BindScene=(reel)=>{
    &&!get("#visit").querySelector('[aria-expanded="true"]')
  }
  if(!fits())return
- gsap.registerPlugin(ScrollTrigger)
- ScrollTrigger.enable()
  const origin=views.map(n=>n.getBoundingClientRect())
  const lower=origin.at(-1)!.bottom
  const painted=Array.from(plates.querySelectorAll<HTMLImageElement>("img"))
  const clock=gsap.timeline({paused:true})
  const records:Track[]=[]
- let cue:number[]=[],distance=0,sceneHeight=0,clean=false,settled=-1,decoded=false
+ let cue:number[]=[],previousFrame=-1,distance=0,sceneHeight=0,clean=false,settled=-1,decoded=false
  const triggerFor=(el:HTMLElement)=>views.findIndex(v=>v.contains(el))
  const top=()=>reel.getBoundingClientRect().top+scrollY
  const end=()=>top()+distance
@@ -90,6 +87,8 @@ export const bindScene:BindScene=(reel)=>{
   // A fast jump into a not-yet-decoded scene gets a finished, registered
   // proof, never a partial animation of a missing shoe or dress.
   const at=decoded?p:hold(reading)
+  if(at===previousFrame)return
+  previousFrame=at
   clock.progress(at,true)
   for(const entry of records)render(entry)
   if(settled!==reading){
@@ -99,6 +98,7 @@ export const bindScene:BindScene=(reel)=>{
   }
  }
  function restore(){
+  previousFrame=-1
   clock.clear()
   for(const {node,action} of records){
    if(action)node.inert=false
@@ -176,10 +176,6 @@ export const bindScene:BindScene=(reel)=>{
   sync()
  }
  calibrate()
- const controller=ScrollTrigger.create({
-  id:"salon-paper",trigger:reel,start:"top top",end:()=>"+="+distance,
-  onUpdate:sync,onRefresh:sync,invalidateOnRefresh:true
- })
  function restoreReading(p:number){
   scrollTo(0,top()+p*distance);sync()
  }
@@ -198,8 +194,6 @@ export const bindScene:BindScene=(reel)=>{
   if(clean)return
   const v=snapshot(),oldBottom=reel.getBoundingClientRect().bottom
   clean=true
-  controller.kill()
-  if(!ScrollTrigger.getAll().length)ScrollTrigger.disable(false)
   restore();clock.kill()
   views.forEach(n=>{n.inert=false})
   delete reel.dataset.held;delete reel.dataset.reading;delete reel.dataset.phases
@@ -216,7 +210,7 @@ export const bindScene:BindScene=(reel)=>{
  return {
   belongs:n=>triggerFor(n)>=0,
   anchor:n=>{const i=triggerFor(n);return i<0?undefined:top()+hold(i)*distance},
-  refresh:()=>{if(!fits())return false;calibrate();controller.refresh();return true},
+  refresh:()=>{if(!fits())return false;calibrate();return true},
   sync,snapshot,recover,drop
  }
 }

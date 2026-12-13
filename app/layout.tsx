@@ -3,6 +3,7 @@ import type {Metadata} from "next"
 import {brand} from "@/content/catalog"
 import "./style.css"
 import "./motion.css"
+import "./atelier.css"
 import {Motion} from "@/ui/motion"
 
 const roman=localFont({src:"../fonts/stix.woff2",weight:"400 600",display:"swap",variable:"--roman",adjustFontFallback:"Times New Roman"})

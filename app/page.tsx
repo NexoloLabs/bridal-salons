@@ -23,6 +23,11 @@ function Hero(){
        {(["v","u","a","l","soft"] as const).map(a=><Art key={a} style={"letter letter-"+a} art={a} eager/>)}
      </div>
      <ContactPlane/>
+     <button hidden id="pause-light" type="button" aria-label="Свет на атласе: пауза" aria-pressed="false" title="Остановить свет на атласе">
+       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
+        <path d="M9 5v14m6-14v14"/><path d="m8 5 10 7-10 7Z"/>
+       </svg>
+     </button>
      <div className="side"><Art art="side" desc={brand.side} eager/></div>
      <div className="actions">
       <Jump id="fitting" label={brand.first}/>
@@ -147,7 +152,7 @@ export default function Home(){
   <a className="skip" href="#collection">К коллекции</a>
   <Mast/>
   <main>
-   <Hero/><Directory/><Spread/><Checklist/><Collection/><Accessories/>
+   <Hero/><Directory/><Spread/><div className="turn"><Checklist/><Collection/></div><Accessories/>
    <div className="reel">
     <div className="plates">
      <div className="paper-tone" aria-hidden="true"/>

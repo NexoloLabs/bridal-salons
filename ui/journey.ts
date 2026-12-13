@@ -1,3 +1,4 @@
+import {atelier} from "./atelier"
 import type {BoundScene,BindScene} from "./sequence"
 
 type Layer={node:HTMLElement;owner:HTMLElement;key:string;part:string;ink:number;from:number;to:number;offset:number;value:number}
@@ -92,12 +93,18 @@ function paperLayers(pinned:boolean,compact:boolean){
    }else if(part==="hem"||part==="silk"){
     const d=p*151
     mask="polygon(0 0,100% 0,100% "+(d-49)+"%,0 "+d+"%)"
+   }else if(part==="selection"){
+    const d=(1-p)*34
+    mask="polygon("+d+"% 0,100% 0,100% 100%,"+Math.max(-3,d-22)+"% 100%)"
    }else if(part==="paired"){
     const d=p*117
     mask="polygon("+(113-d)+"% 0,100% 0,100% 100%,"+(99-d)+"% 100%)"
    }else{
     const angle=part==="directory"?17:part==="object"?37:23
-    const rate=part==="directory"&&top<height ? .41+.59*p : p
+    // Even at first contact, keep the heart over the photograph. On a
+    // short opening fold show the service, not a fragment of a face.
+    const peek=part==="directory"&&top<height
+    const rate=peek?.81+.19*p:part==="directory"?.44+.56*p:p
     const d=(100+angle)*rate
     mask="polygon(0 0,"+d+"% 0,"+(d-angle)+"% 100%,0 100%)"
    }
@@ -161,6 +168,7 @@ export function direct(signal:AbortSignal){
  const large=matchMedia(mode)
  const touchFirst=()=>navigator.maxTouchPoints>0
  const reel=document.querySelector<HTMLElement>(".reel")!
+ const studio=atelier(signal,()=>queue())
  let bind:BindScene|undefined,scene:BoundScene|undefined,reveals:ReturnType<typeof paperLayers>|undefined
  let mouse:AbortController|undefined,frame=0,refreshNeeded=true,requesting=false,failed=false,reading=false
  let navigation=0,first=true,lastHash=location.hash
@@ -196,6 +204,7 @@ export function direct(signal:AbortSignal){
   if(signal.aborted)return
   refreshNeeded=false
   reveals?.restore()
+  studio.clear()
   const previous=scene?.snapshot()
   if(!eligible()||!bind){scene?.drop(true);scene=undefined}
   else if(scene){
@@ -203,10 +212,12 @@ export function direct(signal:AbortSignal){
   }else if(!failed){
    try{scene=bind(reel)}catch{failed=true}
   }
-  if(scene&&previous)scene.recover(previous)
+  if(scene&&previous){scene.recover(previous);scene.sync()}
   root.dataset.flow=scene?"held":"paper"
   reveals=paperLayers(!!scene,innerWidth<=760||touchFirst())
+  studio.measure(eligible(),innerWidth<=760||touchFirst(),!!scene)
   reveals.paint(scrollY)
+  studio.paint(scrollY)
  }
  function queue(remeasure=false){
   if(signal.aborted)return
@@ -215,7 +226,9 @@ export function direct(signal:AbortSignal){
   frame=requestAnimationFrame(()=>{
    frame=0
    if(refreshNeeded)refresh()
-   else reveals?.paint(scrollY)
+   // The three plates use exactly the same scroll sample as the paper.
+   // Their paused GSAP timeline needs no second scroll or resize driver.
+   else {scene?.sync();reveals?.paint(scrollY);studio.paint(scrollY)}
   })
  }
  function stop(){if(navigation)cancelAnimationFrame(navigation);navigation=0;earlyTarget=""}
@@ -225,7 +238,7 @@ export function direct(signal:AbortSignal){
   stop()
   const start=scrollY
   if(requesting&&!scene&&reel.contains(target))earlyTarget=id
-  const measure=()=>Math.max(0,Math.min(document.documentElement.scrollHeight-innerHeight,scene?.anchor(target)??pageTop(target)))
+  const measure=()=>Math.max(0,Math.min(document.documentElement.scrollHeight-innerHeight,scene?.anchor(target)??studio.anchor(target)??pageTop(target)))
   const finish=()=>{
    navigation=0
    const focus=id==="rental"?document.getElementById("terms")!:target
@@ -263,7 +276,7 @@ export function direct(signal:AbortSignal){
   if(["ArrowDown","ArrowUp","Space"," ","PageDown","PageUp","Home","End","Tab","Escape"].includes(e.key))stop()
   // Keep the entire sequence directly addressable in reading order. Never
   // move focus to a hidden frame or trap keyboard users in a pinned stage.
-  if(e.key==="Tab"&&scene&&!document.querySelector("dialog[open]")){
+  if(e.key==="Tab"&&!reading&&!document.querySelector("dialog[open]")){
    reading=true;refresh()
   }
  }
@@ -276,12 +289,14 @@ export function direct(signal:AbortSignal){
  for(const node of document.querySelectorAll("header,section,footer,.wardrobe,.edge,.extra-row,.plate,.questions,.gallery"))observe.observe(node)
  const monitor=new MutationObserver(changes=>{
   if(changes.some(x=>x.target instanceof Element&&!x.target.closest("dialog")))queue(true)
+  else studio.updateDialog()
  })
  monitor.observe(document.getElementById("edition")!,{subtree:true,childList:true,attributeFilter:["hidden","open","aria-expanded"]})
  controls()
  refresh()
  if(!requesting)first=false
  addEventListener("resize",resize,{signal})
+ window.visualViewport?.addEventListener("resize",()=>queue(true),{signal,passive:true})
  fine.addEventListener("change",resize,{signal})
  large.addEventListener("change",resize,{signal})
  document.fonts.addEventListener("loadingdone",()=>queue(true),{signal})

@@ -1,0 +1,241 @@
+/* Light on satin. The matte is registered to the 1024×1536 transparent
+   artwork, not the viewport. The trailing edge stops just above the hem. */
+.satin {
+ position:absolute;display:none;pointer-events:none;inset:0;z-index:3;
+ clip-path:polygon(57.7% 19.5%,60% 19.7%,61.3% 22.6%,64.55% 26.9%,64.75% 28.1%,63.6% 32.5%,
+  63.18% 36.2%,63.45% 39%,63.6% 45.3%,64.6% 50%,68.93% 58.2%,58.7% 59.9%,50.7% 60.9%,
+  54.85% 52.3%,56.75% 46.5%,55.9% 42.8%,59.32% 37.2%,60.96% 31.3%,60.8% 26.9%,59.11% 22.4%);
+}
+.satin i{
+ position:absolute;left:48%;top:12%;width:26%;height:23%;
+ background:linear-gradient(20deg,transparent 11%,#68483224 28%,transparent 38%,#fff9e385 49%,#fffefbea 52%,#fff5cd45 60%,transparent 69%,#fff4ca65 72%,transparent 85%);
+ mask-image:radial-gradient(ellipse at center,#000 15%,#000b 58%,transparent 75%)
+}
+#pause-light{
+ position:absolute;z-index:4;right:3.3vw;top:3%;width:44px;height:44px;
+ display:grid;place-items:center;color:var(--tone);border-radius:50%
+}
+#pause-light svg{width:26px;height:26px;padding:3px;border:1px solid var(--rule);border-radius:50%}
+#pause-light[aria-pressed=false] svg path+path,#pause-light[aria-pressed=true] svg path:first-child{display:none}
+@keyframes satin-fold{
+ 0%,8%{transform:translateY(-42%);opacity:0}
+ 21%{opacity:.57}
+ 35%{transform:translateY(58%);opacity:.83}
+ 63%{opacity:.72}
+ 77%,100%{transform:translateY(217%);opacity:0}
+}
+@media (prefers-reduced-motion:no-preference) {
+ html[data-motion=active] .satin{display:block}
+ html[data-motion=active] .satin i{animation:satin-fold 5.85s .68s cubic-bezier(.36,.15,.34,.92) infinite both;animation-play-state:paused}
+ html[data-motion=active] .satin.running i{animation-play-state:running}
+ html[data-motion=active] .side:after,html[data-motion=active] #main-title:after{
+  transform-origin:left;animation:folio-line .84s cubic-bezier(.23,.71,.24,1) both
+ }
+ html[data-motion=active] .side:after{animation-delay:.11s}
+}
+@media(max-width:760px),(pointer:coarse){
+ html[data-motion=active] .satin i{animation-duration:6.48s;animation-delay:.48s}
+ #pause-light{right:var(--edge);top:2.1%}
+}
+@keyframes folio-line{from{transform:scaleX(.22)}to{transform:scaleX(1)}}
+
+/* Native sheet takeover. The same row remains in flow; its height is never
+   duplicated. Only a short, unfocusable row may sit behind the white page. */
+.turn{display:contents}
+.turn[data-turn=held],.turn[data-turn=closed]{display:flow-root;isolation:isolate}
+.turn[data-turn=held] #checks{position:sticky;top:0}
+.turn[data-turn=held] #collection{
+ position:relative;z-index:1;background-color:var(--paper);
+ box-shadow:0 calc(-9px * var(--seam,0)) 16px -12px rgb(42 32 19 / calc(var(--seam,0)*.55))
+}
+.turn[data-turn=flow] #checks{position:relative}
+.turn[data-turn=flow] #checks::after{
+ content:"";pointer-events:none;position:absolute;left:3%;bottom:0;height:1px;background:var(--stroke);
+ width:48%;transform:scaleX(var(--seam,0));transform-origin:left;opacity:calc(1 - var(--seam,0))
+}
+
+/* The matte enters from the side of the final photograph and hands the
+   hem to the alterations frame. It never writes to the GSAP-owned channels. */
+.reel[data-held] .design-sheet{
+ mask-image:linear-gradient(108deg,#000 38%,#0007 55%);
+ mask-size:342% 100%;mask-position:calc(var(--opening,0)*100%) 0
+}
+.reel[data-held] .visit-register{
+ mask-image:linear-gradient(106deg,#0008 40%,#000 57%);
+ mask-size:320% 100%;mask-position:calc(100% - var(--closing,0)*100%) 0
+}
+.reel[data-held] .design-sheet:focus-within,.reel[data-held] .visit-register:focus-within{mask-image:none}
+.questions>details[data-print],.zone[data-print],.rate[data-print],.selection li[data-print]{
+ position:relative;border-color:transparent
+}
+.questions>details[data-print]+details[data-print] summary:before,
+.zone[data-print]:after,.rate[data-print]:after,.selection li[data-print]:after{
+ position:absolute;content:"";left:0;right:0;height:1px;bottom:-1px;
+ pointer-events:none;transform-origin:left;scale:calc(1 - var(--unfold,0)) 1;background:var(--rule)
+}
+.questions>details[data-print]+details[data-print] summary:before,.rate[data-print]:after{bottom:auto;top:-1px}
+.questions>details[data-print]+details[data-print] summary:before{transform-origin:right}
+
+/* Optical roles. Stable values always reconstruct the original printing;
+   type remains selectable and every live CTA keeps its hit rectangle.
+   Secondary ink uses the same conservative density in the approach and
+   the reading window: direction, crop and baseline do the revealing. */
+[data-print]{--unfold:0;--measure:1}
+[data-print=heading],[data-print=column]{
+ mask-image:linear-gradient(104deg,#000 38%,#0007 63%);mask-size:310% 100%;mask-position:calc(var(--unfold)*100%) 0;
+ translate:calc(var(--unfold) * var(--measure) * -.23em) 0
+}
+[data-print=column]{mask-image:linear-gradient(0deg,#000 36%,#0008 54%);mask-size:100% 300%;mask-position:0 calc(100% - var(--unfold)*100%);translate:0 calc(var(--measure) * var(--unfold)*.3em)}
+[data-print=directory],[data-print=label],[data-print=hint]{
+ mask-image:linear-gradient(95deg,#000 40%,#000a 58%);mask-size:300% 100%;mask-position:calc(var(--unfold)*100%) 0;
+ translate:calc(var(--unfold)*var(--measure)*-.44em) 0
+}
+[data-print=hint]{mask-image:none;opacity:calc(1 - .09 * var(--unfold))}
+[data-print=hint] [data-print=line-end]{translate:0 calc(.31em * var(--unfold)*var(--measure))}
+[data-print=line]{stroke-dasharray:100;stroke-dashoffset:calc(94 * var(--unfold))}
+[data-print=explanation],[data-print=fit]{
+ clip-path:inset(-.25em -.2em calc(64% * var(--unfold) - .25em) -.2em);
+ translate:0 calc(.45em * var(--unfold)*var(--measure));
+ opacity:calc(1 - .09 * var(--unfold))
+}
+[data-print=fit]{translate:0 calc(-.32em * var(--unfold)*var(--measure))}
+[data-print=value],[data-print=legend],[data-print=credit],[data-print=question]{
+ translate:calc(var(--unfold)*var(--measure)*-.34em) 0;
+ opacity:calc(1 - .09 * var(--unfold))
+}
+[data-print=value]{translate:0 calc(var(--unfold)*var(--measure)*-.34em)}
+[data-print=legend]{translate:calc(var(--unfold)*var(--measure)*-.65em) 0}
+[data-print=voice]{
+ mask-image:linear-gradient(100deg,#000 39%,#0007 57%);mask-size:350% 100%;mask-position:calc(var(--unfold)*100%) 0;
+ translate:calc(var(--measure)*var(--unfold)*-.32em) 0
+}
+[data-print=answer],[data-print=channel],[data-print=note],[data-print=sign]{
+ opacity:calc(1 - var(--unfold)*.09);translate:calc(var(--unfold)*var(--measure)*-.37em) 0
+}
+[data-print=note]{translate:0 calc(var(--unfold)*var(--measure)*.48em)}
+[data-print=channel]{clip-path:inset(-.3em -.13em calc(67% * var(--unfold) - .25em) -.11em)}
+[data-print=disclosure],[data-print=caption]{translate:0 calc(var(--unfold)*var(--measure)*-.36em)}
+[data-print=caption]{translate:none;opacity:calc(1 - .12 * var(--unfold))}
+[data-print=lead],[data-print=button]{opacity:calc(1 - var(--unfold)*.25);scale:calc(1 - var(--unfold)*.16);transform-origin:left}
+[data-print=action]{opacity:calc(1 - var(--unfold)*.24)}
+[data-print=action] .i-arrow{scale:calc(1 - var(--unfold)*.54) 1;transform-origin:left}
+[data-print=action]:is(input,textarea):not([aria-invalid=true]){
+ box-shadow:inset 0 calc(-2px * var(--unfold)) var(--stroke)
+}
+[data-print=turn],[data-print=folio]{
+ clip-path:polygon(-2% -2%,calc(124% - 85% * var(--unfold)) -2%,calc(103% - 85% * var(--unfold)) 103%,-2% 103%)
+}
+[data-print=table]{opacity:calc(1 - .56 * var(--unfold))}
+/* A first FAQ has no separator of its own. Its arrow follows the title
+   but has its own point of full extension. */
+.questions details[data-print] summary svg{
+ scale:calc(1 - var(--unfold,0)*.32);transform-origin:center
+}
+#questions[data-print=rule],#contacts[data-print=rule]{
+ position:relative;border-top-color:transparent
+}
+#questions[data-print=rule]::before,#contacts[data-print=rule]::before{
+ pointer-events:none;content:"";position:absolute;top:-1px;left:0;right:0;height:1px;
+ background:var(--stroke);transform-origin:left;scale:calc(1 - var(--unfold)) 1
+}
+#contacts[data-print=rule]::before{transform-origin:right}
+[data-print=register].index-black{background-color:color-mix(in srgb,var(--band),#3b3028 calc(var(--unfold)*42%))}
+[data-print=register].wardrobe,[data-print=register].edge,[data-print=register]#checks,
+[data-print=register]#alterations,footer[data-print=rule]{
+ box-shadow:inset 0 1px 0 rgb(80 64 42 / calc(var(--unfold)*.43))
+}
+[data-print=register].editorial .environment{opacity:calc(1 - .25*var(--unfold))}
+[data-print=colophon]{mask-image:linear-gradient(105deg,#000 40%,#0006 54%);mask-size:300% 100%;mask-position:calc(var(--unfold)*100%) 0}
+@media(max-width:760px),(pointer:coarse){
+ [data-print]{--measure:.64}
+ [data-print=turn]{clip-path:polygon(-2% -2%,102% -2%,102% calc(102% - var(--unfold)*74%),-2% calc(124% - var(--unfold)*74%))}
+}
+:is(a,button,fieldset,details,form):focus-within [data-print],
+[data-print]:focus-within,[data-print]:active,
+[data-print][role=alert],input[aria-invalid=true]{
+ --unfold:0!important
+}
+:where([data-motion=active]) :is(button,input,textarea,.nav a,a.btn,summary,.textlink,.brand,.tools>a):active{
+ outline:2px solid currentColor;outline-offset:-3px
+}
+:where([data-motion=active]) :is(button,a,summary):active>.icon{scale:.87}
+:where([data-motion=active]) :is(button,a,summary):focus-visible .icon{stroke-width:2}
+@media(min-width:1024px) and (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ html[data-motion=active][data-salon-mouse] :is(#pause-light,.exit,.go-back,.menu-extra>button,.open-menu,.choices [aria-pressed=true],.brand):hover{
+  outline:1px solid currentColor;outline-offset:-1px
+ }
+ html[data-motion=active][data-salon-mouse] :is(input,textarea):hover{outline:2px solid var(--stroke);outline-offset:-2px}
+ html[data-motion=active][data-salon-mouse] :is(summary,.services>a,.tools>*,.nav a):hover{text-decoration:underline;text-underline-offset:.2em}
+ html[data-motion=active][data-salon-mouse] :is(button,a):hover .i-heart{stroke-width:2.5}
+ html[data-motion=active][data-salon-mouse] :is(a,button,summary):hover [data-print]{--unfold:0!important}
+ html[data-motion=active] .photo-plane,html[data-motion=active] .scarf,html[data-motion=active] .veil-study,
+ html[data-motion=active] :is(.look-base,.look-veil,.fabric-plane,.shoe-plane,.garment img,.editorial .model,.acc-veil,.acc-comb,.acc-belt){
+  transition:filter .36s ease-out
+ }
+ /* Scrubbed opacity and masks are deliberately not transitions: at a
+    given scroll position the hem and shoe must always be identical. */
+ html[data-motion=active] .photo-plane{transition:translate .44s cubic-bezier(.18,.67,.29,1),filter .36s ease-out}
+ html[data-motion=active] .scarf{transition:opacity .36s,filter .36s ease-out}
+ html[data-motion=active][data-salon-mouse] :is(.item-open:hover,.services>a:hover) .still:not(.still-prop) .photo-plane,
+ html[data-motion=active][data-salon-mouse] :is(.paired,.detail-art) .still:not(.still-prop):hover .photo-plane{translate:-.65% 0}
+ html[data-motion=active][data-salon-mouse] .frame-iris:hover .photo-plane{translate:.61% 0!important}
+ html[data-motion=active][data-salon-mouse] .paired .still:hover :is(.acc-veil,.acc-comb,.acc-belt){
+  filter:brightness(1.16)
+ }
+ html[data-motion=active][data-salon-mouse] .editorial:hover .scarf{opacity:1;filter:brightness(1.08)}
+ html[data-motion=active][data-salon-mouse] .editorial:hover .model{filter:drop-shadow(.08vw 0 .11vw #755e432e)}
+ html[data-motion=active][data-salon-mouse] .still-prop:hover .photo-plane,
+ html[data-motion=active][data-salon-mouse] :is(.item-open:hover,.services>a:hover) .still-prop .photo-plane{filter:brightness(1.062) contrast(1.03)}
+ html[data-motion=active][data-salon-mouse] .drawing:hover .veil-study{filter:drop-shadow(0 1px 1.8px #725337a8) contrast(1.12)}
+ html[data-motion=active][data-salon-mouse] .look-frame:hover .look-veil{filter:brightness(1.11)}
+ html[data-motion=active][data-salon-mouse] .look-frame:hover .look-base{filter:drop-shadow(1px 0 2px #fffafa9c)}
+ html[data-motion=active][data-salon-mouse] .visit-photo:hover .fabric-plane{filter:brightness(1.048)}
+ html[data-motion=active][data-salon-mouse] .visit-photo:hover .shoe-plane{filter:brightness(1.05)}
+ html[data-motion=active][data-salon-mouse] .garment:hover img{filter:drop-shadow(.4vw .55vw .65vw #3c260957)}
+ /* Point lights stay registered to the six real pearls in comb.webp. Their
+    travelling aperture never lights the teeth or the tabletop. */
+ html[data-motion=active] .stance{pointer-events:auto}
+ html[data-motion=active] .tabletop{transition:filter .33s ease-out}
+ html[data-motion=active][data-salon-mouse] .walnut:hover .tabletop{filter:brightness(1.045) contrast(1.04)}
+ html[data-motion=active] .satin:after{
+  position:absolute;content:"";inset:0;opacity:0;transition:opacity .32s;
+  background:radial-gradient(ellipse 8% 12% at 61% 45%,#fff5db77,transparent)
+ }
+ html[data-motion=active][data-salon-mouse] .stance:hover .satin:after{opacity:.92}
+ .frame-comb .photo-plane:after,.frame-belt .photo-plane:after,.frame-veil .photo-plane:after,
+ .look-frame:after,.visit-photo:after,.garment:after{
+  position:absolute;inset:0;content:"";pointer-events:none;opacity:0;
+  background:radial-gradient(ellipse 4% 5% at 18% 45%,#fff 2%,transparent 100%),
+   radial-gradient(ellipse 4% 4% at 39% 35%,#fff 1%,transparent 100%),
+   radial-gradient(ellipse 5% 6% at 49% 26%,#fff 1%,transparent 100%),
+   radial-gradient(ellipse 5% 6% at 65% 17%,#fff 1%,transparent 100%),
+   radial-gradient(ellipse 4% 5% at 78% 20%,#fff 1%,transparent 100%),
+   radial-gradient(ellipse 2.4% 3.8% at 95% 30%,#fff 1%,transparent 100%);
+  mask-image:linear-gradient(112deg,transparent 30%,#000 46% 52%,transparent 68%);
+  mask-size:340% 100%;mask-position:100% 0;
+  transition:opacity .28s,mask-position .73s cubic-bezier(.26,.65,.38,1)
+ }
+ .frame-belt .photo-plane:after,.frame-veil .photo-plane:after{
+  background:radial-gradient(ellipse 45% 8% at 50% 47%,#fff9daba,transparent)
+ }
+ .frame-veil .photo-plane:after{background:radial-gradient(ellipse 30% 46% at 55% 49%,#fff9e798,transparent)}
+ .garment:after,.visit-photo:after,.look-frame:after{
+  background:linear-gradient(74deg,transparent 42%,#fff8de99 49%,transparent 55%);
+  clip-path:polygon(47% 47%,55% 47%,63% 84%,37% 84%);
+ }
+ .visit-photo:after{clip-path:polygon(22% 30%,53% 32%,60% 54%,32% 49%)}
+ .garment:after{clip-path:polygon(47% 54%,58% 55%,71% 97%,30% 96%)}
+ html[data-motion=active][data-salon-mouse] :is(.frame-comb,.frame-belt,.frame-veil):hover .photo-plane:after,
+ html[data-motion=active][data-salon-mouse] :is(.look-frame,.visit-photo,.garment):hover:after{
+  mask-position:8% 0;opacity:.81
+ }
+}
+@media(prefers-reduced-motion:reduce){
+ #pause-light,.satin{display:none!important}
+ .turn[data-turn] #checks{position:static}
+ [data-print]{--unfold:0!important}
+}
+
+/* When real and example rates coexist the disclosure needs a baseline
+   of its own. It must not join the name of the dress that follows it. */
+.rate>div:first-child>small{display:block}
