@@ -27,7 +27,7 @@
 @media (prefers-reduced-motion:no-preference) {
  html[data-motion=active] .satin{display:block}
  html[data-motion=active] .satin i{animation:satin-fold 5.85s .68s cubic-bezier(.36,.15,.34,.92) infinite both;animation-play-state:paused}
- html[data-motion=active] .satin.running i{animation-play-state:running}
+ html[data-motion=active] .stance.running .satin i{animation-play-state:running}
  html[data-motion=active] .side:after,html[data-motion=active] #main-title:after{
   transform-origin:left;animation:folio-line .84s cubic-bezier(.23,.71,.24,1) both
  }
@@ -39,32 +39,27 @@
 }
 @keyframes folio-line{from{transform:scaleX(.22)}to{transform:scaleX(1)}}
 
-/* Native sheet takeover. The same row remains in flow; its height is never
-   duplicated. Only a short, unfocusable row may sit behind the white page. */
+/* Only the short, unfocusable fitting row can sit behind the page. */
 .turn{display:contents}
-.turn[data-turn=held],.turn[data-turn=closed]{display:flow-root;isolation:isolate}
+.turn[data-turn=held]{display:flow-root;isolation:isolate;overflow-anchor:none}
 .turn[data-turn=held] #checks{position:sticky;top:0}
 .turn[data-turn=held] #collection{
  position:relative;z-index:1;background-color:var(--paper);
- box-shadow:0 calc(-9px * var(--seam,0)) 16px -12px rgb(42 32 19 / calc(var(--seam,0)*.55))
+ border-radius:calc(var(--seam,0)*var(--cut)) calc(var(--seam,0)*var(--cut)) 0 0;
+ box-shadow:0 calc(-13px * var(--seam,0)) 27px -11px rgb(42 32 19 / calc(var(--seam,0)*.42))
 }
 .turn[data-turn=flow] #checks{position:relative}
 .turn[data-turn=flow] #checks::after{
  content:"";pointer-events:none;position:absolute;left:3%;bottom:0;height:1px;background:var(--stroke);
- width:48%;transform:scaleX(var(--seam,0));transform-origin:left;opacity:calc(1 - var(--seam,0))
+ width:48%;transform:scaleX(var(--seam,0));transform-origin:left;opacity:var(--seam,0)
 }
 
-/* The matte enters from the side of the final photograph and hands the
-   hem to the alterations frame. It never writes to the GSAP-owned channels. */
-.reel[data-held] .design-sheet{
- mask-image:linear-gradient(108deg,#000 38%,#0007 55%);
- mask-size:342% 100%;mask-position:calc(var(--opening,0)*100%) 0
+/* The opening follows the veil, not the whole illustration. The final
+   handoff pulls only the cloth, with the fixed heel still on its mark. */
+.reel[data-held] .design-sheet .veil-study{
+ transform-origin:49.4% 10.8%;scale:1 calc(1 - .16*var(--opening,0))
 }
-.reel[data-held] .visit-register{
- mask-image:linear-gradient(106deg,#0008 40%,#000 57%);
- mask-size:320% 100%;mask-position:calc(100% - var(--closing,0)*100%) 0
-}
-.reel[data-held] .design-sheet:focus-within,.reel[data-held] .visit-register:focus-within{mask-image:none}
+.reel[data-held] .fabric-plane{transform:translateY(calc(-8% * var(--closing,0)))}
 .questions>details[data-print],.zone[data-print],.rate[data-print],.selection li[data-print]{
  position:relative;border-color:transparent
 }
@@ -76,60 +71,16 @@
 .questions>details[data-print]+details[data-print] summary:before,.rate[data-print]:after{bottom:auto;top:-1px}
 .questions>details[data-print]+details[data-print] summary:before{transform-origin:right}
 
-/* Optical roles. Stable values always reconstruct the original printing;
-   type remains selectable and every live CTA keeps its hit rectangle.
-   Secondary ink uses the same conservative density in the approach and
-   the reading window: direction, crop and baseline do the revealing. */
-[data-print]{--unfold:0;--measure:1}
-[data-print=heading],[data-print=column]{
- mask-image:linear-gradient(104deg,#000 38%,#0007 63%);mask-size:310% 100%;mask-position:calc(var(--unfold)*100%) 0;
- translate:calc(var(--unfold) * var(--measure) * -.23em) 0
+/* The rhythm comes from the cuts, contours and surfaces, not 100
+   independent words. No scroll masks on labels, CTA, prices or fields. */
+[data-print]{--unfold:0}
+[data-print=line]{stroke-dasharray:100;stroke-dashoffset:calc(81 * var(--unfold))}
+[data-print=voice]::first-letter{
+ color:color-mix(in srgb,var(--ink),var(--stroke) calc(var(--unfold)*83%))
 }
-[data-print=column]{mask-image:linear-gradient(0deg,#000 36%,#0008 54%);mask-size:100% 300%;mask-position:0 calc(100% - var(--unfold)*100%);translate:0 calc(var(--measure) * var(--unfold)*.3em)}
-[data-print=directory],[data-print=label],[data-print=hint]{
- mask-image:linear-gradient(95deg,#000 40%,#000a 58%);mask-size:300% 100%;mask-position:calc(var(--unfold)*100%) 0;
- translate:calc(var(--unfold)*var(--measure)*-.44em) 0
-}
-[data-print=hint]{mask-image:none;opacity:calc(1 - .09 * var(--unfold))}
-[data-print=hint] [data-print=line-end]{translate:0 calc(.31em * var(--unfold)*var(--measure))}
-[data-print=line]{stroke-dasharray:100;stroke-dashoffset:calc(94 * var(--unfold))}
-[data-print=explanation],[data-print=fit]{
- clip-path:inset(-.25em -.2em calc(64% * var(--unfold) - .25em) -.2em);
- translate:0 calc(.45em * var(--unfold)*var(--measure));
- opacity:calc(1 - .09 * var(--unfold))
-}
-[data-print=fit]{translate:0 calc(-.32em * var(--unfold)*var(--measure))}
-[data-print=value],[data-print=legend],[data-print=credit],[data-print=question]{
- translate:calc(var(--unfold)*var(--measure)*-.34em) 0;
- opacity:calc(1 - .09 * var(--unfold))
-}
-[data-print=value]{translate:0 calc(var(--unfold)*var(--measure)*-.34em)}
-[data-print=legend]{translate:calc(var(--unfold)*var(--measure)*-.65em) 0}
-[data-print=voice]{
- mask-image:linear-gradient(100deg,#000 39%,#0007 57%);mask-size:350% 100%;mask-position:calc(var(--unfold)*100%) 0;
- translate:calc(var(--measure)*var(--unfold)*-.32em) 0
-}
-[data-print=answer],[data-print=channel],[data-print=note],[data-print=sign]{
- opacity:calc(1 - var(--unfold)*.09);translate:calc(var(--unfold)*var(--measure)*-.37em) 0
-}
-[data-print=note]{translate:0 calc(var(--unfold)*var(--measure)*.48em)}
-[data-print=channel]{clip-path:inset(-.3em -.13em calc(67% * var(--unfold) - .25em) -.11em)}
-[data-print=disclosure],[data-print=caption]{translate:0 calc(var(--unfold)*var(--measure)*-.36em)}
-[data-print=caption]{translate:none;opacity:calc(1 - .12 * var(--unfold))}
-[data-print=lead],[data-print=button]{opacity:calc(1 - var(--unfold)*.25);scale:calc(1 - var(--unfold)*.16);transform-origin:left}
-[data-print=action]{opacity:calc(1 - var(--unfold)*.24)}
-[data-print=action] .i-arrow{scale:calc(1 - var(--unfold)*.54) 1;transform-origin:left}
-[data-print=action]:is(input,textarea):not([aria-invalid=true]){
- box-shadow:inset 0 calc(-2px * var(--unfold)) var(--stroke)
-}
-[data-print=turn],[data-print=folio]{
- clip-path:polygon(-2% -2%,calc(124% - 85% * var(--unfold)) -2%,calc(103% - 85% * var(--unfold)) 103%,-2% 103%)
-}
-[data-print=table]{opacity:calc(1 - .56 * var(--unfold))}
-/* A first FAQ has no separator of its own. Its arrow follows the title
-   but has its own point of full extension. */
+[data-print=folio]{border-radius:calc(1vw + var(--unfold)*1.25em) 1vw 1vw 1vw}
 .questions details[data-print] summary svg{
- scale:calc(1 - var(--unfold,0)*.32);transform-origin:center
+ scale:calc(1 - var(--unfold,0)*.27);transform-origin:center
 }
 #questions[data-print=rule],#contacts[data-print=rule]{
  position:relative;border-top-color:transparent
@@ -140,16 +91,8 @@
 }
 #contacts[data-print=rule]::before{transform-origin:right}
 [data-print=register].index-black{background-color:color-mix(in srgb,var(--band),#3b3028 calc(var(--unfold)*42%))}
-[data-print=register].wardrobe,[data-print=register].edge,[data-print=register]#checks,
-[data-print=register]#alterations,footer[data-print=rule]{
- box-shadow:inset 0 1px 0 rgb(80 64 42 / calc(var(--unfold)*.43))
-}
-[data-print=register].editorial .environment{opacity:calc(1 - .25*var(--unfold))}
-[data-print=colophon]{mask-image:linear-gradient(105deg,#000 40%,#0006 54%);mask-size:300% 100%;mask-position:calc(var(--unfold)*100%) 0}
-@media(max-width:760px),(pointer:coarse){
- [data-print]{--measure:.64}
- [data-print=turn]{clip-path:polygon(-2% -2%,102% -2%,102% calc(102% - var(--unfold)*74%),-2% calc(124% - var(--unfold)*74%))}
-}
+[data-print=register].editorial .environment{opacity:calc(1 - .18*var(--unfold))}
+[data-print=colophon]{mask-image:linear-gradient(105deg,#000 40%,#000b 54%);mask-size:300% 100%;mask-position:calc(var(--unfold)*100%) 0}
 :is(a,button,fieldset,details,form):focus-within [data-print],
 [data-print]:focus-within,[data-print]:active,
 [data-print][role=alert],input[aria-invalid=true]{
@@ -160,7 +103,7 @@
 }
 :where([data-motion=active]) :is(button,a,summary):active>.icon{scale:.87}
 :where([data-motion=active]) :is(button,a,summary):focus-visible .icon{stroke-width:2}
-@media(min-width:1024px) and (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+@media(min-width:1024px) and (any-hover:hover) and (any-pointer:fine) and (prefers-reduced-motion:no-preference){
  html[data-motion=active][data-salon-mouse] :is(#pause-light,.exit,.go-back,.menu-extra>button,.open-menu,.choices [aria-pressed=true],.brand):hover{
   outline:1px solid currentColor;outline-offset:-1px
  }
@@ -174,18 +117,33 @@
  }
  /* Scrubbed opacity and masks are deliberately not transitions: at a
     given scroll position the hem and shoe must always be identical. */
- html[data-motion=active] .photo-plane{transition:translate .44s cubic-bezier(.18,.67,.29,1),filter .36s ease-out}
- html[data-motion=active] .scarf{transition:opacity .36s,filter .36s ease-out}
+ html[data-motion=active] .photo-plane{transition:translate .48s cubic-bezier(.18,.67,.29,1),scale .52s ease-out,rotate .46s ease-out,filter .36s ease-out}
+ html[data-motion=active] .scarf{transition:opacity .36s,filter .36s ease-out,transform .69s ease-out}
  html[data-motion=active][data-salon-mouse] :is(.item-open:hover,.services>a:hover) .still:not(.still-prop) .photo-plane,
- html[data-motion=active][data-salon-mouse] :is(.paired,.detail-art) .still:not(.still-prop):hover .photo-plane{translate:-.65% 0}
- html[data-motion=active][data-salon-mouse] .frame-iris:hover .photo-plane{translate:.61% 0!important}
+ html[data-motion=active][data-salon-mouse] :is(.paired,.detail-art) .still:not(.still-prop):hover .photo-plane{translate:-1.85% 0}
+ html[data-motion=active][data-salon-mouse] .frame-iris:hover .photo-plane{translate:1.75% 0!important}
  html[data-motion=active][data-salon-mouse] .paired .still:hover :is(.acc-veil,.acc-comb,.acc-belt){
   filter:brightness(1.16)
  }
- html[data-motion=active][data-salon-mouse] .editorial:hover .scarf{opacity:1;filter:brightness(1.08)}
+ html[data-motion=active][data-salon-mouse] .editorial:hover .scarf{opacity:1;filter:brightness(1.08);transform:rotate(-25deg)}
  html[data-motion=active][data-salon-mouse] .editorial:hover .model{filter:drop-shadow(.08vw 0 .11vw #755e432e)}
+
+ html[data-motion=active] .look-veil{transition:filter .38s,transform .64s cubic-bezier(.19,.62,.34,1)}
+ html[data-motion=active] .fabric-plane{transition:scale .55s cubic-bezier(.17,.58,.34,1);transform-origin:20% 5%}
+ html[data-motion=active][data-salon-mouse] .visit-photo:hover .fabric-plane{scale:1.027}
+ html[data-motion=active][data-salon-mouse] .look-frame:hover .look-veil{transform:rotate(22deg)}
+ html[data-motion=active] .veil-study{transition:filter .36s,rotate .56s ease-out;transform-origin:49.4% 10.8%}
+ html[data-motion=active][data-salon-mouse] .drawing:hover .veil-study{rotate:-2.3deg}
+ html[data-motion=active][data-salon-mouse] .item-open:hover .frame-line .photo-plane,
+ html[data-motion=active][data-salon-mouse] .item-open:hover .frame-wave .photo-plane{scale:1.047;transform-origin:0 18%}
+ html[data-motion=active][data-salon-mouse] .service-copy{transition:color .35s}
+ html[data-motion=active][data-salon-mouse] .services>a:hover .directory-link{background:#ffffff17}
+ html[data-motion=active][data-salon-mouse] .detail-art .still:hover .photo-plane{scale:1.03;transform-origin:0 28%}
  html[data-motion=active][data-salon-mouse] .still-prop:hover .photo-plane,
- html[data-motion=active][data-salon-mouse] :is(.item-open:hover,.services>a:hover) .still-prop .photo-plane{filter:brightness(1.062) contrast(1.03)}
+ html[data-motion=active][data-salon-mouse] :is(.services>a,.item-open):hover .still-prop .photo-plane{
+  translate:1.8% -1.6%;
+  filter:drop-shadow(.18em .29em .18em #21140769) drop-shadow(0 .07em .065em #0d0a0750) brightness(1.095)
+ }
  html[data-motion=active][data-salon-mouse] .drawing:hover .veil-study{filter:drop-shadow(0 1px 1.8px #725337a8) contrast(1.12)}
  html[data-motion=active][data-salon-mouse] .look-frame:hover .look-veil{filter:brightness(1.11)}
  html[data-motion=active][data-salon-mouse] .look-frame:hover .look-base{filter:drop-shadow(1px 0 2px #fffafa9c)}
@@ -196,6 +154,9 @@
     travelling aperture never lights the teeth or the tabletop. */
  html[data-motion=active] .stance{pointer-events:auto}
  html[data-motion=active] .tabletop{transition:filter .33s ease-out}
+ html[data-motion=active] .garment img{transition:filter .45s,scale .51s ease-out;transform-origin:left bottom}
+ html[data-motion=active][data-salon-mouse] .garment:hover img{scale:1.035}
+ html[data-motion=active] .item-open:focus-visible .still,html[data-motion=active] .services>a:focus-visible .still{outline:2px solid currentColor;outline-offset:3px}
  html[data-motion=active][data-salon-mouse] .walnut:hover .tabletop{filter:brightness(1.045) contrast(1.04)}
  html[data-motion=active] .satin:after{
   position:absolute;content:"";inset:0;opacity:0;transition:opacity .32s;
@@ -239,3 +200,45 @@
 /* When real and example rates coexist the disclosure needs a baseline
    of its own. It must not join the name of the dress that follows it. */
 .rate>div:first-child>small{display:block}
+
+/* The free fold pivots on the same oblique line as the base cut.
+   (29%,45.3%) to (16%,84.3%) in a 2:3 portrait => tan(a)=2/9.
+   Both ends lie outside the silhouette. 1.2px lap covers sampling fringe.
+   The original is the static, reduced-motion and failure state. */
+.lap{display:none;pointer-events:none}
+@keyframes wool{
+ 0%,100%{transform:skewX(-12.5288deg) skewY(0deg) scaleX(1) skewX(12.5288deg)}
+ 22%{transform:skewX(-12.5288deg) skewY(16deg) scaleX(1.37) skewX(12.5288deg)}
+ 46%{transform:skewX(-12.5288deg) skewY(4deg) scaleX(1.07) skewX(12.5288deg)}
+ 60%{transform:skewX(-12.5288deg) skewY(8deg) scaleX(1.21) skewX(12.5288deg)}
+ 85%{transform:skewX(-12.5288deg) skewY(-4deg) scaleX(.95) skewX(12.5288deg)}
+}
+@media (prefers-reduced-motion:no-preference){
+ .stance[data-cut] .walker{
+  clip-path:polygon(0 0,100% 0,100% 100%,0 100%,0 84.3%,16% 84.3%,29% 45.3%,0 45.3%)
+ }
+ .stance[data-cut] .lap,.lap span{
+  position:absolute;display:block;inset:0;z-index:2;
+  transform-origin:16% 84.3%
+ }
+ .lap span{
+  background-size:100% 100%;background-repeat:no-repeat;
+  clip-path:polygon(0 45.3%,calc(29% + 1.2px) 45.3%,calc(16% + 1.2px) 84.3%,0 84.3%);
+  animation:wool 5.85s .29s cubic-bezier(.39,.06,.36,1) infinite both;animation-play-state:paused
+ }
+ .stance.running .lap span{animation-play-state:running}
+ .word{transform:translate(-50%,calc(-50% + var(--travel,0px)))}
+}
+@media(max-width:700px),(max-width:870px) and (max-height:570px){
+ .word{transform:translate(-50%,var(--travel,0px))}
+ .lap span{animation-duration:6.48s}
+}
+@media(min-width:1024px) and (any-hover:hover) and (any-pointer:fine) and (prefers-reduced-motion:no-preference){
+ .lap{transition:transform .65s cubic-bezier(.2,.6,.28,1)}
+ html[data-salon-mouse] .stance.running:hover .lap{
+  transform:skewX(-12.5288deg) skewY(4deg) scaleX(1.1) skewX(12.5288deg)
+ }
+}
+/* The prop can travel inside its original walnut photograph, never
+   beyond the viewport. The ground remains fixed across the full row. */
+.object-photo{overflow:clip}

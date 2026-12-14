@@ -44,6 +44,7 @@ export function ContactPlane(){
    <span className="foot rear" data-part="rear-toe"/>
    <span className="foot heel" data-part="front-heel"/>
    <span className="foot fore" data-part="front-sole"/>
+   <span className="lap" data-part="coat-fold"><span/></span>
    <span className="satin"><i/></span>
    <Art art="cover" style="walker" priority sizes="(max-width: 700px) 67vw, (max-width: 1050px) 42vw, 34vw"/>
  </span>

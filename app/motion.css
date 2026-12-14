@@ -41,17 +41,28 @@ img.environment,img.tabletop,img.surface{background-size:cover}
  content:"";display:block;position:absolute;inset:0 0 0 var(--split,49%);background:linear-gradient(100deg,#eee4d4,#f8f3ec)
 }
 .visit-register{position:absolute;inset:0}
+.reel[data-held] .visit-register{
+ transform-origin:30% 91%;scale:calc(1.075 - .075*var(--studio,1))
+}
 .reel[data-held] .visit-photo{background:none}
 .reel[data-held] .visit-photo::before{
- content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(157deg,#c7b9ab,#e9e1d6 66%,#c7b4a1);
- opacity:var(--paper-gain,1)
+ content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;
+ background:linear-gradient(157deg,#c7b9ab,#e9e1d6 66%,#c7b4a1);
+ opacity:calc(.48 + .52*var(--studio,1))
 }
+.reel[data-held] .drawing{transform-origin:88% 2%}
+.reel[data-held] :is(#terms h2,.edge-description h2,.visit-intro h2){transform-origin:left center}
+.reel[data-held] .fabric-plane{transform-origin:16% 28%}
 .reel[data-held] .rate-list{border-bottom-color:transparent;position:relative}
 .reel[data-held] .rate-list::after{
- content:"";position:absolute;bottom:-1px;left:0;right:0;height:1px;background:var(--rule);opacity:var(--rule-gain,1)
+ content:"";position:absolute;bottom:-1px;left:0;right:0;height:1px;background:var(--rule);transform-origin:left;scale:var(--rule-gain,1) 1
 }
 @media (prefers-reduced-motion:no-preference){
  .thread i{transition:transform .12s ease-out}
+ html[data-motion=active] summary .icon{transition:transform .23s ease}
+ html[data-motion=active] .choices button:active{box-shadow:inset 0 0 0 2px var(--rule)}
+ html[data-motion=active] .selection li{animation:mark-choice .20s ease-out}
+ @keyframes mark-choice{from{background:var(--advice)}to{background:transparent}}
  html[data-motion=active] :is(.btn,.choices button,.directory-link,.i-heart,.textlink,.add){
   transition:background-color .19s,border-color .17s,color .15s,fill .18s
  }
@@ -81,7 +92,7 @@ img.environment,img.tabletop,img.surface{background-size:cover}
   html[data-motion=active] details[open]>:not(summary){animation:fold-in .25s ease-out}
  }
 }
-@media (min-width:1024px) and (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+@media (min-width:1024px) and (any-hover:hover) and (any-pointer:fine) and (prefers-reduced-motion:no-preference){
  html[data-motion=active][data-salon-mouse] :is(a,button):hover:not([aria-expanded]) .i-arrow{translate:.24em 0}
 }
 @media (hover:none),(pointer:coarse){

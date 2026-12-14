@@ -2,8 +2,8 @@
 import {gsap} from "gsap"
 
 type Pose={p:number;y:number;end:number;top:number}
-type Shape="east"|"west"|"up"|"hem"|"support"|"window"|"press"|"paper"|"plate"|"rule"|"text"
-type Track={node:HTMLElement;shape:Shape;state:{amount:number};last:number;action:boolean}
+type Shape="sketch"|"satin"|"shoe"|"rule"|"text"|"title"|"paper"
+type Track={node:HTMLElement;plate:number;shape:Shape;state:{amount:number};last:number;action:boolean}
 const clamp=(v:number)=>Math.max(0,Math.min(v,1))
 export type BoundScene={
  belongs:(n:HTMLElement)=>boolean
@@ -16,45 +16,42 @@ export type BoundScene={
 }
 export type BindScene=(reel:HTMLElement)=>BoundScene|undefined
 
-function render(track:Track){
+// Only material and the artwork interpolate. A complete reading group is
+// printed in one impression. At any resting progress a price, its terms and
+// the associated action are either all readable or all absent. No sliced type.
+function render(track:Track,reading:number){
  const {node,shape,state}=track
  const gain=clamp(state.amount)
  if(track.last===gain)return
  track.last=gain
- // A plate can be current before every control has cleared its own matte.
- // Do not expose a transparent button to the pointer or accessibility tree.
- if(track.action&&node.inert!==(gain<.96))node.inert=gain<.96
- const d=1-gain
- if(shape==="rule"){node.style.setProperty("--rule-gain",String(gain));return}
- if(shape==="plate"){node.style.setProperty("--paper-gain",String(gain));return}
- node.style.opacity=gain===1?"":String(shape==="paper"||shape==="text"?gain:Math.pow(gain,.64))
- if(shape==="paper"||shape==="text")return
- if(shape==="window"&&gain>0)node.style.removeProperty("opacity")
- if(gain===0||gain===1){
-  node.style.removeProperty("translate");node.style.removeProperty("clip-path");return
+ const x=node.style,d=1-gain
+ if(shape==="rule"){x.setProperty("--rule-gain",String(gain));return}
+ if(shape==="paper"){x.opacity=String(gain);return}
+ const show=shape==="title"||shape==="text"?track.plate===reading&&(gain>=.499||track.plate!==2||shape==="title"):shape==="sketch"?gain>.005:gain>0
+ if(track.action&&node.inert===show)node.inert=!show
+ x.visibility=show||shape==="satin"?"":"hidden"
+ if(shape==="text")return
+ if(shape==="title"){
+  // A small settling of display ink, not of its body text.
+  x.scale=show&&d>0?String(1+d*.065):""
+  return
  }
- const x=node.style
- if(shape==="east"){
-  x.translate=d*2.7+"vw 0"
-  x.clipPath="inset(-4% -4% -4% "+(d*30-5)+"%)"
- }else if(shape==="west"){
-  x.translate=-d*1.1+"vw 0"
-  x.clipPath="inset(-6px "+(d*106-5)+"% -6px -6px)"
- }else if(shape==="hem"){
-  // Reveal the hem together with its own optical contact. The shoe is already
-  // registered on the floor; there is no vertical movement of the heel.
-  x.clipPath="polygon(-5% -5%,106% -5%,106% "+(gain*140-31)+"%,-5% "+(gain*140)+"%)"
- }else if(shape==="window"){
-  // Clip the entire photograph, including its backdrop. The paper edge is
-  // visible at the ankle; no floating fragment against the studio backdrop.
-  x.clipPath="polygon(-2% "+(103-gain*127)+"%,102% "+(123-gain*127)+"%,102% 103%,-2% 103%)"
- }else if(shape==="support"){
-  x.clipPath="inset("+(d*110-8)+"% -9% -8% -9%)"
- }else if(shape==="press"){
-  x.clipPath="inset(-4px "+(d*105-4)+"% -4px -4px)"
- }else{
-  x.translate="0 "+d*.64+"em"
-  x.clipPath="inset(-5px -5px "+(d*100-4)+"% -5px)"
+ if(shape==="sketch"){
+  // Only in the last part of the hold does a proof tuck into the margin; it never sits
+  // behind the terms or loses a piece of the silhouette.
+  x.scale=gain===1?"":String(.19+.81*gain)
+  x.rotate=gain===1?"":(-6*d)+"deg"
+  return
+ }
+ if(shape==="shoe"){
+  // The frame, heel and floor are registered. Move the material, not
+  // the photograph. Its studio tone develops behind the foreground.
+  x.setProperty("--studio",String(gain))
+  return
+ }
+ if(shape==="satin"){
+  x.translate=gain===1?"":(d*2.7)+"% "+(d*12.2)+"%"
+  x.rotate=gain===1?"":(-d*3.4)+"deg"
  }
 }
 
@@ -83,14 +80,14 @@ export const bindScene:BindScene=(reel)=>{
  function sync(){
   if(clean)return
   const p=progress()
-  const reading=p<(cue[0]+cue[1])/2?0:p<(cue[2]+cue[3])/2?1:2
+  const reading=p<cue[0]+.48*(cue[1]-cue[0])?0:p<cue[2]+.5*(cue[3]-cue[2])?1:2
   // A fast jump into a not-yet-decoded scene gets a finished, registered
   // proof, never a partial animation of a missing shoe or dress.
   const at=decoded?p:hold(reading)
   if(at===previousFrame)return
   previousFrame=at
   clock.progress(at,true)
-  for(const entry of records)render(entry)
+  for(const entry of records)render(entry,reading)
   if(settled!==reading){
    views.forEach((v,i)=>{v.inert=reading!==i})
    reel.dataset.reading=views[reading].id
@@ -102,8 +99,9 @@ export const bindScene:BindScene=(reel)=>{
   clock.clear()
   for(const {node,action} of records){
    if(action)node.inert=false
-   for(const k of ["opacity","translate","clip-path","--rule-gain","--paper-gain"])node.style.removeProperty(k)
+   for(const k of ["opacity","visibility","scale","rotate","translate","--rule-gain","--studio"])node.style.removeProperty(k)
   }
+  get(".drawing").style.removeProperty("transform-origin")
   records.length=0
  }
  function calibrate(){
@@ -128,51 +126,54 @@ export const bindScene:BindScene=(reel)=>{
    if(!node)return
    const state={amount:incoming?0:1}
    const action=node.matches("button,a")||!!node.querySelector("button,a")
-   records.push({node,shape,state,last:-1,action})
+   records.push({node,shape,state,last:-1,action,plate:triggerFor(node)})
    if(incoming)clock.to(state,{amount:1,duration:incoming[1]-incoming[0],ease:"power1.inOut"},incoming[0])
    if(outgoing)clock.to(state,{amount:0,duration:outgoing[1]-outgoing[0],ease:"power1.inOut"},outgoing[0])
   }
   clock.to({p:0},{p:1,duration:1,ease:"none"},0)
-  push(".paper-tone","paper",undefined,erase(.05,.87))
-  push(".edge-description h2","west",undefined,erase(.13,.41))
-  push(".edge-description>p:first-of-type","text",undefined,erase(.10,.34))
-  push(".edge-description fieldset:first-of-type","west",undefined,erase(0,.27))
-  push(".edge-description fieldset:last-of-type","west",undefined,erase(.04,.31))
-  push(".edge-answer","text",undefined,erase(.06,.32))
-  push(".edge-description .control-pair","west",undefined,erase(.05,.32))
-  push(".edge-description .disclosure","text",undefined,erase(.25,.5))
-  push(".drawing","east",undefined,erase(.32,.795))
-  push("#terms h2","up",erase(.316,.508),enter(.105,.438))
-  push("#terms>.disclosure","text",erase(.46,.60),enter(.3,.48))
-  push("#terms .rate-list","rule",erase(.66,1),enter(.12,.43))
+  push(".paper-tone","paper",undefined,erase(.06,.97))
+  push(".edge-description h2","title",undefined,erase(.36,.60))
+  push(".edge-description>p:first-of-type","text",undefined,erase(.42,.54))
+  for(const node of get(".edge-description").querySelectorAll<HTMLElement>("fieldset,.edge-answer,.control-pair,.disclosure")){
+   push(node,"text",undefined,erase(.42,.54))
+  }
+  push(".drawing","sketch",undefined,erase(.295,.535))
+  push("#terms h2","title",erase(.36,.60),enter(.38,.62))
+  push("#terms>.disclosure","text",erase(.42,.54),enter(.42,.58))
+  push("#terms .rate-list","rule",erase(.46,.93),enter(.14,.55))
+  // While the sketch occupies the right margin, the title is already in
+  // place. Issue each row as a unit, only after the illustration has cleared.
   for(const node of rates){
-   const f=rates.indexOf(node)/Math.max(1,rates.length-1)
-   const start=.568+f*.115,leave=f*.096
-   push(node,"press",erase(start,start+.30),enter(leave+.062,leave+.39))
-   push(node.children[0] as HTMLElement,"up",erase(start-.015,start+.18),enter(leave+.12,leave+.331))
-   push(node.children[1] as HTMLElement,"text",erase(start+.04,start+.24),enter(leave+.05,leave+.28))
-   push(node.querySelector<HTMLElement>(".textlink")!,"text",erase(start+.13,start+.312),enter(leave,leave+.17))
+   push(node,"text",erase(.42,.54),enter(.42,.58))
   }
-  push("#terms>.extra-row","text",erase(.78,1),enter(0,.2))
-  push(".visit-photo","plate",enter(.334,.578))
-  push(".visit-photo","window",enter(.373,.887))
-  push(".shoe-plane","support",enter(.302,.572))
-  push(".fabric-plane","hem",enter(.404,.614))
-  push(".visit-intro h2","up",enter(.21,.435))
-  push(".visit-intro p","text",enter(.415,.648))
-  for(const step of steps){
-   const i=steps.indexOf(step)/Math.max(1,steps.length-1)
-   push(step,"west",enter(.593+i*.155,.786+i*.155))
+  push("#terms>.extra-row","text",erase(.42,.54),enter(.42,.58))
+  push(".visit-photo","shoe",enter(.5,.848))
+  push(".fabric-plane","satin",enter(.52,.94))
+  push(".visit-intro h2","title",enter(.38,.62))
+  push(".visit-intro p","text",enter(.432,.568))
+  for(const [index,step] of steps.entries()){
+   const i=index/Math.max(1,steps.length-1)
+   push(step,"text",enter(.45+i*.042,.59+i*.042))
   }
-  push("#visit>.extra-row","text",enter(.785,.962))
-  push("#visit>.btn","up",enter(.816,1))
-  push("#visit>.disclosure","text",enter(.453,.662))
+  push("#visit>.extra-row","text",enter(.50,.66))
+  push("#visit>.btn","text",enter(.49,.65))
+  push("#visit>.disclosure","text",enter(.43,.57))
   decoded=painted.every(n=>n.dataset.imageState==="decoded_or_ready")
   reel.dataset.held=decoded?"live":"proof"
   reel.dataset.phases=cue.map(n=>n.toFixed(5)).join(" ")
   reel.style.height=sceneHeight+distance+"px"
   plates.style.height=sceneHeight+"px"
   plates.style.setProperty("--split",get(".design-sheet").getBoundingClientRect().left+"px")
+  // At the first whole-price impression the tilted sketch occupies at
+  // most 31% of its original height. Reserve actual space above the rule
+  // rather than shrinking the dress earlier on every page and breakpoint.
+  const drawing=get(".drawing")
+  const frame=drawing.getBoundingClientRect()
+  if(rates.length){
+   const room=rates[0].getBoundingClientRect().top-frame.top
+   const rise=Math.max(0,Math.min(frame.top-plates.getBoundingClientRect().top-10,frame.height*.31+12-room))
+   if(rise)drawing.style.transformOrigin="88% "+(frame.height*.02-rise/.72)+"px"
+  }
   sync()
  }
  calibrate()

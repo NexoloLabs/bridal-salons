@@ -4,7 +4,7 @@ import type {BoundScene,BindScene} from "./sequence"
 type Layer={node:HTMLElement;owner:HTMLElement;key:string;part:string;ink:number;from:number;to:number;offset:number;value:number}
 const clamp=(v:number)=>Math.min(1,Math.max(0,v))
 const ramp=(t:number)=>t*t*(3-2*t)
-const mode="(min-width:1024px) and (min-height:700px) and (hover:hover) and (pointer:fine)"
+const mode="(min-width:1024px) and (min-height:700px)"
 const within=(n:Element,q:string)=>n.closest(q)
 const pageTop=(n:Element)=>n.getBoundingClientRect().top+scrollY
 function printed(n:HTMLElement) {
@@ -17,6 +17,10 @@ function offset(t:number,begin:number,end:number){return ramp(clamp((t-begin)/(e
 // space around the edge of a subject must not consume its visible action.
 function paperLayers(pinned:boolean,compact:boolean){
  const layers:Layer[]=[]
+ const letters=document.querySelector<HTMLElement>(".word")!
+ const word={top:pageTop(letters)-scrollY-(parseFloat(letters.style.translate.split(" ")[1])||0),height:letters.offsetHeight}
+ const begin=word.top+scrollY-word.height*.74,span=word.height*1.52
+ let ink=-1
  function insert(scope:string,part:string,from:number,to:number,ink=0,ownerSelector="",spread=0){
   const nodes=Array.from(document.querySelectorAll<HTMLElement>(scope))
   const rows=new Map<number,HTMLElement[]>()
@@ -47,20 +51,27 @@ function paperLayers(pinned:boolean,compact:boolean){
   }
  }
  insert(".services>a>.still","directory",.963,.695,.05,"",compact?.035:.105)
- insert(".editorial-copy h2 img","story",.925,compact?.56:.52,.025)
+ insert(".editorial-copy h2 img","story",.925,compact?.77:.71,.025)
  insert(".editorial .environment","studio",.964,.025,0,".editorial")
  insert(".portrait .scarf","scarf",.897,.27,.12,".portrait")
  insert("#collection>.grid .item-open>.still","selection",.944,.55,.09,"",compact?.035:.09)
+ insert(".look-frame .look-veil","tulle",.918,.44,.05,".look-frame")
  insert(".object-photo .still","object",.934,.663,.135,"",.057)
  insert(".paired>.still","paired",.915,.585,.04,"",.049)
- insert(".garment img","hem",.911,compact?.536:.407,.02,".garment")
+ insert(".garment img","hem",.913,compact?.447:.38,.035,".garment")
  if(!pinned){
-  insert(".edge .drawing","study",.934,.617,.045)
-  insert(".visit-photo","window",.9,.45,.055)
-  insert(".visit-photo .shoe-plane","shoe",.96,.687,.055,".visit-photo")
-  insert(".visit-photo .fabric-plane","silk",.869,.672,.055,".visit-photo")
+  insert(".edge .veil-study","study",.932,.506,.09,".drawing")
+  insert(".visit-photo .fabric-plane","silk",.855,.311,.07,".visit-photo")
  }
  function paint(scroll:number){
+  // Separate scroll track behind the fixed silhouette, after the first
+  // reading interval. Vertical parallax never moves the CTA or the model.
+  const pan=offset(scroll,begin,begin+span)
+  if(ink!==pan){
+   ink=pan
+   if(!pan)letters.style.removeProperty("--travel")
+   else letters.style.setProperty("--travel",(pan*word.height*(compact?.085:.127)).toFixed(2)+"px")
+  }
   const height=innerHeight
   for(const l of layers){
    const {node,offset:top,from,to,part}=l
@@ -75,45 +86,53 @@ function paperLayers(pinned:boolean,compact:boolean){
     node.style.scale=String(1+Math.abs(u)*depth*2.15)
     continue
    }
-   if(part==="scarf"){
-    node.style.rotate=(Math.sin((p-.5)*Math.PI)*(compact?.82:1.75))+"deg"
+   // The veil pivots at its comb. Neither the face nor the dress follows
+   // it. Keep a complete silhouette even at a one-pixel scroll stop.
+   if(part==="scarf"||part==="tulle"){
+    const tilt=part==="scarf"?-1:1
+    node.style.rotate=(tilt*(1-p)*(compact?5.8:8.5))+"deg"
+    continue
+   }
+   if(part==="study"){
+    node.style.transformOrigin="49.4% 10.8%"
+    node.style.rotate=(3.6*(1-p))+"deg"
+    continue
+   }
+   if(part==="silk"){
+    node.style.translate=(2.2*(1-p))+"% "+(10*(1-p))+"%"
+    continue
+   }
+   if(part==="hem"){
+    node.style.transformOrigin="left bottom"
+    node.style.translate="0 "+(4.8*(1-p))+"%"
+    continue
+   }
+   if(part==="story"){
+    // The full two-line inscription stays readable on every frame.
+    node.style.opacity=String(.8+.2*p)
+    continue
+   }
+   if(part==="object"){
+    node.style.translate=(1-p)*(compact?3:6)+"% 0"
     continue
    }
    if(p===1){node.style.removeProperty("clip-path");continue}
-   let mask=""
-   if(part==="story"){
-    // The alpha gap between the two raster inscriptions spans y=222–257
-    // in the original 494px canvas. A single contour leaves no cloned text.
-    const first=offset(p,0,.61)*125,second=offset(p,.33,1)*126
-    mask="polygon(0 0,"+first+"% 0,"+(first-19)+"% 48%,"+second+"% 48%,"+(second-20)+"% 100%,0 100%)"
-   }else if(part==="study"||part==="shoe"||part==="window"){
-    mask=part==="study"?"inset(0 0 "+(100-100*p)+"% 0)":
-     part==="window"?"polygon(-2% "+(103-p*127)+"%,102% "+(123-p*127)+"%,102% 102%,-2% 102%)":
-     "inset("+(100-100*p)+"% -6% -8% -4%)"
-   }else if(part==="hem"||part==="silk"){
-    const d=p*151
-    mask="polygon(0 0,100% 0,100% "+(d-49)+"%,0 "+d+"%)"
-   }else if(part==="selection"){
-    const d=(1-p)*34
-    mask="polygon("+d+"% 0,100% 0,100% 100%,"+Math.max(-3,d-22)+"% 100%)"
-   }else if(part==="paired"){
-    const d=p*117
-    mask="polygon("+(113-d)+"% 0,100% 0,100% 100%,"+(99-d)+"% 100%)"
-   }else{
-    const angle=part==="directory"?17:part==="object"?37:23
-    // Even at first contact, keep the heart over the photograph. On a
-    // short opening fold show the service, not a fragment of a face.
-    const peek=part==="directory"&&top<height
-    const rate=peek?.81+.19*p:part==="directory"?.44+.56*p:p
-    const d=(100+angle)*rate
-    mask="polygon(0 0,"+d+"% 0,"+(d-angle)+"% 100%,0 100%)"
-   }
-   node.style.clipPath=mask
+   // Trim the paper corners instead of cropping faces and accessories.
+   // The heart sits on the untouched upper-right corner of each photo.
+   const trim=(1-p)*(part==="directory"?17:part==="selection"?21:16)
+   node.style.clipPath=part==="directory"?
+    "polygon(0 0,"+(100-trim)+"% 0,100% 100%,0 100%)":
+    part==="paired"?"polygon(0 0,100% 0,100% "+(100-trim)+"%,"+(100-trim*.78)+"% 100%,0 100%)":
+    "polygon(0 "+trim+"%,"+(trim*.86)+"% 0,100% 0,100% 100%,0 100%)"
   }
  }
  function restore(){
+  letters.style.removeProperty("--travel")
   for(const {node,part} of layers){
-   const styles=part==="studio"?["translate","scale"]:part==="scarf"?["rotate"]:["clip-path"]
+   const styles=part==="studio"?["translate","scale"]:
+    part==="scarf"||part==="tulle"||part==="study"?["rotate","transform-origin"]:
+    part==="silk"||part==="hem"||part==="object"?["translate","transform-origin"]:
+    part==="story"?["opacity"]:["clip-path"]
    for(const k of styles)node.style.removeProperty(k)
   }
  }
@@ -146,10 +165,10 @@ function repel(node:HTMLElement,scope:AbortSignal){
   const r=node.getBoundingClientRect(),a=r.left-x,b=r.top-y
   const vx=a+r.width/2-e.clientX,vy=b+r.height/2-e.clientY
   const distance=Math.hypot(vx,vy),out=Math.hypot(Math.max(0,Math.abs(vx)-r.width/2),Math.max(0,Math.abs(vy)-r.height/2))
-  const power=(1-ramp(clamp(out/(r.height*.46))))*offset(distance,9,r.height*.36)
-  const reach=Math.min(a*.29,(innerWidth-a-r.width)*.32,r.width*.011)
+  const power=(1-ramp(clamp(out/(r.height*.46))))*offset(distance,9,r.height*.30)
+  const reach=Math.max(0,Math.min(a*.56,(innerWidth-a-r.width)*.54,r.width*.021))
   dx=reach*power*vx/Math.max(1,distance)
-  dy=r.height*.028*power*vy/Math.max(1,distance)
+  dy=r.height*.042*power*vy/Math.max(1,distance)
   request()
  }
  document.addEventListener("pointermove",point,{signal:scope,passive:true})
@@ -166,8 +185,14 @@ export function direct(signal:AbortSignal){
  const root=document.documentElement
  const fine=matchMedia("(hover:hover) and (pointer:fine)")
  const large=matchMedia(mode)
- const touchFirst=()=>navigator.maxTouchPoints>0
+ const secondary=matchMedia("(any-hover:hover) and (any-pointer:fine)")
+ let touchIntent=!fine.matches
+ const touchFirst=()=>touchIntent||!(fine.matches||secondary.matches)
+ const leaf=document.querySelector<HTMLElement>(".turn")!
  const reel=document.querySelector<HTMLElement>(".reel")!
+ const catalog=document.getElementById("collection")!
+ const afterStage=document.getElementById("alterations")!
+ const firstPlate=document.getElementById("veil-edge")!
  const studio=atelier(signal,()=>queue())
  let bind:BindScene|undefined,scene:BoundScene|undefined,reveals:ReturnType<typeof paperLayers>|undefined
  let mouse:AbortController|undefined,frame=0,refreshNeeded=true,requesting=false,failed=false,reading=false
@@ -194,7 +219,7 @@ export function direct(signal:AbortSignal){
  }
  function controls(){
   mouse?.abort();mouse=undefined
-  if(fine.matches&&!touchFirst()&&innerWidth>=1024){
+  if(!touchFirst()&&innerWidth>=1024){
    mouse=new AbortController()
    repel(document.querySelector<HTMLElement>(".word")!,mouse.signal)
   }
@@ -203,19 +228,35 @@ export function direct(signal:AbortSignal){
  function refresh(){
   if(signal.aborted)return
   refreshNeeded=false
-  reveals?.restore()
-  studio.clear()
   const previous=scene?.snapshot()
+  const oldSpace=parseFloat(leaf.style.paddingBottom)||0
+  // display:contents wrappers have no box; their top cannot tell us
+  // whether the reader is already below the new overlap. Keep an actual
+  // reading landmark, including if native scroll anchoring also fires.
+  const sheetTop=catalog.getBoundingClientRect().top
+  const wasAfter=sheetTop<=1
+  const below=afterStage.getBoundingClientRect().top
+  const readingPaper=wasAfter&&firstPlate.getBoundingClientRect().top>1
+  reveals?.restore()
+  studio.clear(true)
   if(!eligible()||!bind){scene?.drop(true);scene=undefined}
   else if(scene){
    if(!scene.refresh()){scene.drop(true);scene=undefined}
   }else if(!failed){
    try{scene=bind(reel)}catch{failed=true}
   }
-  if(scene&&previous){scene.recover(previous);scene.sync()}
   root.dataset.flow=scene?"held":"paper"
-  reveals=paperLayers(!!scene,innerWidth<=760||touchFirst())
   studio.measure(eligible(),innerWidth<=760||touchFirst(),!!scene)
+  const space=parseFloat(leaf.style.paddingBottom)||0
+  if(scene&&previous){scene.recover(previous);scene.sync()}
+  else if(below<innerHeight*.42){
+   const delta=afterStage.getBoundingClientRect().top-below
+   if(Math.abs(delta)>1)scrollBy(0,delta)
+  }else if(readingPaper&&space!==oldSpace){
+   const top=catalog.getBoundingClientRect().top+(space?space:0)
+   if(Math.abs(top-sheetTop)>1)scrollBy(0,top-sheetTop)
+  }else if(wasAfter&&space!==oldSpace)scrollBy(0,space-oldSpace)
+  reveals=paperLayers(!!scene,innerWidth<=760||touchFirst())
   reveals.paint(scrollY)
   studio.paint(scrollY)
  }
@@ -285,6 +326,16 @@ export function direct(signal:AbortSignal){
   if(lastHash)requestAnimationFrame(()=>jump(lastHash.slice(1),true))
  }
  function resize(){stop();controls();queue(true)}
+ function choosePointer(e:PointerEvent){
+  // Touch support alone is not touch intent. A hybrid can start with a
+  // mouse, change to a real swipe, and return without reloading.
+  if(!(fine.matches||secondary.matches)||e.pointerType==="pen")return
+  const next=e.pointerType==="touch"
+  if(next===touchIntent)return
+  touchIntent=next
+  controls()
+  queue(true)
+ }
  const observe=new ResizeObserver(()=>queue(true))
  for(const node of document.querySelectorAll("header,section,footer,.wardrobe,.edge,.extra-row,.plate,.questions,.gallery"))observe.observe(node)
  const monitor=new MutationObserver(changes=>{
@@ -297,7 +348,10 @@ export function direct(signal:AbortSignal){
  if(!requesting)first=false
  addEventListener("resize",resize,{signal})
  window.visualViewport?.addEventListener("resize",()=>queue(true),{signal,passive:true})
- fine.addEventListener("change",resize,{signal})
+ fine.addEventListener("change",()=>{touchIntent=!fine.matches;resize()},{signal})
+ secondary.addEventListener("change",resize,{signal})
+ addEventListener("pointermove",choosePointer,{signal,passive:true,capture:true})
+ addEventListener("pointerdown",choosePointer,{signal,passive:true,capture:true})
  large.addEventListener("change",resize,{signal})
  document.fonts.addEventListener("loadingdone",()=>queue(true),{signal})
  document.addEventListener("click",links,{signal})
