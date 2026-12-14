@@ -338,7 +338,14 @@ dialog h2{font-size:clamp(28px,2.4vw,47px)}
 .detail{display:grid;grid-template-columns:45% minmax(0,1fr);gap:2.5rem}
 .detail-art .still+.still{margin-top:1em}
 .use-detail{aspect-ratio:4/5}
-.use-detail.frame-line .photo-plane,.use-detail.frame-wave .photo-plane{top:0;width:84%}
+/* Keep the full fitting silhouette in a detail photo, unlike the preview.
+   Its floor contact travels with the image, behind the actual satin edge. */
+.use-detail:is(.frame-line,.frame-wave) .photo-plane{top:2.4%;width:78%}
+.use-detail:is(.frame-line,.frame-wave) .photo-plane:has(.primary-layer[data-image-state="decoded_or_ready"])::before{
+ content:"";position:absolute;bottom:-.55%;height:2.65%;
+ width:45%;left:25%;background:radial-gradient(ellipse closest-side,#3a261c66,#3a261c29 52%,transparent)
+}
+.use-detail.frame-wave .photo-plane:has(.primary-layer[data-image-state="decoded_or_ready"])::before{width:80%;left:10%}
 .use-detail.frame-iris .photo-plane{top:0;width:101%}
 .use-detail.frame-mira{aspect-ratio:1.05}
 .use-detail.frame-mira .photo-plane{width:145%;top:0}
@@ -579,7 +586,7 @@ dialog h2{font-size:clamp(28px,2.4vw,47px)}
  .fabric-plane{width:141%;left:-46%;bottom:12%}
  #alterations{display:block;margin-top:9vw}
  .garment{width:100%;height:min(130vw,760px)}
- .garment img{height:117.2%;bottom:.3%}
+ .garment img{height:117.2%;bottom:clamp(9px,2.4vw,16px)}
  .alter-list{padding:7vw var(--folio)}
  #reviews{padding-block:11vw}
  .quotes{gap:7vw;margin:7vw 0}
@@ -732,4 +739,17 @@ dialog h2{flex:1;overflow:auto;max-height:23svh}
 @media(min-width:701px) and (max-width:940px){
  #shoulder>.disclosure{max-width:30%;bottom:1.55vw}
  .editorial-copy{padding-bottom:max(6.6vw,51px)}
+}
+
+/* Frame the skirt by the actual width of its studio, independent of how
+   tall the neighboring questions become. Leave room for the contact. */
+@media(min-width:701px) and (max-width:940px){
+ .garment img{width:110%;height:auto;max-height:calc(100% - 34px);
+  bottom:max(clamp(13px,2vw,24px),calc(50% - 39.6vw));
+  object-fit:contain;object-position:center bottom}
+}
+/* Retain the close upper crop at the wider two-column cut, without letting
+   its hem cross the right edge at the approved hover scale. */
+@media(min-width:941px) and (max-width:1080px){
+ .garment img{max-width:107%;object-fit:contain;object-position:center bottom}
 }

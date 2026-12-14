@@ -11,9 +11,10 @@ const utility=localFont({src:"../fonts/source.woff2",weight:"500",display:"swap"
 export const metadata: Metadata = {
  title: brand.title, description:brand.description, robots:{index:false,follow:false}
 }
-// Inline bootstrap only controls the initial interlock. With scripting off the
-// cover is absent, and the original server-rendered page remains accessible.
-const prepare=`(()=>{const h=document.documentElement;
+// The interlock belongs to the collection at /, not the native error page.
+// Without scripting, the original server-rendered page stays accessible.
+const prepare=`(()=>{if(location.pathname!=="/")return;
+const h=document.documentElement;
 h.dataset.edition="waiting";
 const fail=()=>{if(h.dataset.edition==="waiting"){h.dataset.edition="fault";document.getElementById("load-still")?.focus()}};
 const timer=setTimeout(fail,15000);

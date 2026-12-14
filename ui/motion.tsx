@@ -21,6 +21,7 @@ function intro(signal:AbortSignal){
 }
 export function Motion(){
  useEffect(()=>{
+  if(!document.getElementById("cover"))return
   const root=document.documentElement
   const scope=new AbortController(),{signal}=scope
   const resourcesForPage=resources(signal)
